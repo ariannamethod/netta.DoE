@@ -18,6 +18,28 @@ node run.js "What is music?"
 
 To hear the same file through NoTorch, run `make deps && make`, then `node run.js --notorch "What is music?"`. For training and short refits the [Python entry point](train.py) uses [NoTorch's own binding](model/native.py). [Compare two voices](#compare-two-voices) to hear what changes when their experts trade places.
 
+## One architecture, two voices
+
+We trained the same four-expert AMWF architecture twice through NoTorch. Leo learned from 2,753 dialogue pairs. Janus learned from 7,591 pairs in WTForacle. Here is how each opens an answer to *What is music?*
+
+> **Leo #64** · Organized time. Not organized sound — sound is just the medium. What music organizes is duration.
+>
+> **Janus #76** · emotion running through physics. ngl. sound waves doing their little dance because some ape got bored and wanted to feel something.
+
+On 47 shared questions, [trading the full VOTE blocks](#compare-two-voices) changed five answers from Leo's dialogue and three from Janus's. The [joint model card](MODEL_CARD.md#leo-and-janus) follows all eight choices. The checkout ships with the original Leo 0002. Janus stays in the private model archive.
+
+### A walk through MemPalace
+
+We connected both voices to the same separate MemPalace with 36,194 records. Each conversation asks for a capital, then *What timezone is it in?*, then *What is its currency?* We counted a route only when all three replies matched the intended record IDs and full texts.
+
+| How the adapter follows the conversation | Leo · complete routes | Janus · complete routes |
+| --- | ---: | ---: |
+| Carry the topic from the question | 40 / 139 | 40 / 139 |
+| Add the city from the selected record's metadata | 114 / 139 | 113 / 139 |
+| Take a name from the answer text and prefer records beginning with it | **124 / 139** | **123 / 139** |
+
+After both voices answered *Tirana*, the next search found records for several Albanian cities. Both picked Kukës. Following the name in the answer brought both back to Tirana. The [MemPalace experiment](MODEL_CARD.md#mempalace) used the existing provider interface. It runs outside the repository and adds no installation steps.
+
 ## Two lighthouses
 
 With no external source attached, checkpoint `0002.amwf` draws on Leo #1663. Here’s an excerpt.
@@ -77,7 +99,7 @@ Both answers read “The Nerava lighthouse flashes once every 39 seconds.” fro
 | [AML](deps/aml) | JANUS.CALENDAR provides the instant and local Gregorian and Hebrew dates of a turn |
 | [Source interface](demo-provider.js) | Connect a text file, a database or another model through the same asynchronous search function |
 
-The format carries the learned tensors and dialogue data. The runtime owns execution, source selection and working memory. AMWF names the format. Islands names the reader.
+AMWF holds the dialogue, vocabulary and trained experts. Islands builds a temporary set of passages for each turn. DoE votes on complete candidate replies. NoTorch trains the experts and runs the native vote. Connecting more records changes what the reader can reach while the 1,828 learned parameters stay fixed.
 
 ## Build and check
 
@@ -118,6 +140,8 @@ With `--notorch`, one local process evaluates the whole batch of candidates for 
 ## Connect another source
 
 [demo-provider.js](demo-provider.js) shows a simulated lookup. Run `SNAPSHOT=0002 node demo-provider.js` or supply a provider of your own to `session.attach(provider)`. Its `search({question, tokens, carry, limit, time})` returns records of the form `{id, text}`. The optional time includes a POSIX instant, an IANA zone and the AML date. At most eight external passages join the twelve local passages. A late response from a detached provider is discarded. A lookup failure leaves the local route available and appears in the trace.
+
+A query carries up to 48 distinct keys. The runtime matches those keys against the entire accepted text of each external record. TXT chunks have a limit of 1,200 UTF-16 code units and a custom provider can supply up to 1,600 per record. [The regression test](test-external.js) puts a fact on either side of the old cutoff and follows it through a second turn.
 
 ## Train and refit
 

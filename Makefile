@@ -27,6 +27,7 @@ test: all
 	$(PYTHON) -S test_native.py
 	$(NODE) test-runtime.js
 	$(NODE) test-memory.js
+	$(NODE) test-external.js
 
 test-parity: test
 	$(PYTHON) test_training.py
