@@ -45,6 +45,6 @@ function load(bytes){
  }
  return {count,nt,tokens,'votes.f32':blocks.VOTE,'merges.u16':blocks.MERG,'queries.idx':blocks.WORD,'pairs.u16':blocks.PAIR};
 }
-return {load};
+return {load,crc};
 })();
 if(typeof module!=='undefined')module.exports=AMWF;

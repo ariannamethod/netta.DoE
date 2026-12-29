@@ -2,9 +2,21 @@
 
 **The model lives in the weights. This repository runs it.**
 
-A single AMWF file carries a dialogue, the byte vocabulary that gives it a voice, the boundaries between the human and Leo, and four trained experts that vote on whole replies. A question brings a small part of that dialogue into play. An outside source can join it for one turn or stay connected across a conversation.
+A single AMWF file carries a dialogue, the byte vocabulary that gives it a voice, the boundaries between the two speakers, and four trained experts that vote on whole replies. A question brings a small part of that dialogue into play. An outside source can join it for one turn or stay connected across a conversation.
 
 [Model card](MODEL_CARD.md) · [Binary format](FORMAT.md) · [Engineering log](NETTADOELOG.md) · [Arianna Method Manifesto](ARIANNA_METHOD_MANIFESTO.md)
+
+## First conversation
+
+[Leo 0002](0002.amwf) travels with the reader. From a checkout with Node.js 22 or newer, ask it a question offline.
+
+```sh
+node run.js "What is music?"
+```
+
+> **Leo #64** · Organized time. Not organized sound — sound is just the medium. What music organizes is duration.
+
+To hear the same file through NoTorch, run `make deps && make`, then `node run.js --notorch "What is music?"`. For training and short refits the [Python entry point](train.py) uses [NoTorch's own binding](model/native.py). [Compare two voices](#compare-two-voices) to hear what changes when their experts trade places.
 
 ## Two lighthouses
 
@@ -29,7 +41,7 @@ The first reply starts in the note about Nerava’s wind turbine and finishes in
 <details>
 <summary>Replay the conversation with NoTorch</summary>
 
-After [building the runtime](#build-and-check) and [placing the checkpoint](#speak), run these commands from the repository root. Add `--trace` to see the source fragments and the topic carried into the next question.
+After [building the runtime](#build-and-check), run these commands from the repository root. Add `--trace` to see the source fragments and the topic carried into the next question.
 
 ```sh
 node run.js --notorch --model 0002.amwf "What is a lighthouse?"
@@ -41,14 +53,27 @@ node run.js --notorch --model 0002.amwf --branch --txt examples/Nerava.txt \
 
 </details>
 
+## Remember one observation
+
+Save note 3 under a new question. The next process opens only the resulting AMWF.
+
+```sh
+node remember.js 0002.amwf build/nerava.amwf examples/Nerava.txt 3 \
+  "How often does the Nerava lighthouse flash?"
+node run.js --notorch --model build/nerava.amwf \
+  "How often does the Nerava lighthouse flash?" "How often does it flash?"
+```
+
+Both answers read “The Nerava lighthouse flashes once every 39 seconds.” from Leo #2754. The original file has no match for the first question. [remember.js](remember.js) appends one explicit question and the selected text record to TAPE, extends the boundaries and postings, and checks the new file. The original model, trained experts and byte vocabulary stay intact. Ordinary chats remain in the session. Use a fresh output path and a new question each time.
+
 ## Where the architecture lives
 
 | Part | Responsibility |
 | --- | --- |
-| AMWF weights | Four width-16 experts, learned vote, feature normalization, 768 byte merges, 2,753 dialogue pairs, roles and postings |
-| [Reader](amwf.js) and [runtime](engine.js) | Validate the file, select the island of relevant passages, build continuations, rank replies and keep separate user and Leo turns |
-| [NoTorch](deps/notorch) | FP32 projections, tanh, four-way election and backward operations for training |
-| [Python](train.py) | Prepare the corpus, build contrast groups, drive training through [the native bridge](model/notorch.py), update parameters with Adam and pack both stages |
+| AMWF weights | Four width-16 experts, learned vote, feature normalization, 768 byte merges, dialogue pairs (2,753 in Leo), roles and postings |
+| [Reader](amwf.js) and [runtime](engine.js) | Validate the file, select the island of relevant passages, build continuations, rank replies and keep separate user and assistant turns |
+| [NoTorch](deps/notorch) | FP32 projections, tanh, election, backward operations, initialization, Adam and Chuck Loss Architect |
+| [Python](train.py) | Prepare the corpus, build contrast groups, drive the [NoTorch tape](native/refit.c) and pack both stages |
 | [AML](deps/aml) | JANUS.CALENDAR provides the instant and local Gregorian and Hebrew dates of a turn |
 | [Source interface](demo-provider.js) | Connect a text file, a database or another model through the same asynchronous search function |
 
@@ -56,20 +81,19 @@ The format carries the learned tensors and dialogue data. The runtime owns execu
 
 ## Build and check
 
-Use a C11 compiler, make, Python 3.12 with NumPy and Node.js 22+. The tested NumPy version is 2.3.5. The two Git submodules follow the same layout as [Jovovich](https://github.com/ariannamethod/jovovich).
+Use a C11 compiler, make, Python 3.12 and Node.js 22+. The main path uses the Python standard library and the pinned NoTorch submodule. The two Git submodules follow the same layout as [Jovovich](https://github.com/ariannamethod/jovovich).
 
 ```sh
 git clone --recurse-submodules https://github.com/ariannamethod/netta.DoE.git
 cd netta.DoE
-python3 -m pip install 'numpy==2.3.5'
 make test
 ```
 
-For an existing checkout, run `make deps` first. The synthetic checks work without a checkpoint. They exercise the four experts, the group loss, gradients, malformed input, a source-backed turn, the history boundary and local calendar transitions.
+For an existing checkout, run `make deps` first. The checks exercise both optimizers, malformed input, a source-backed turn, detached recall, the history boundary and local calendar transitions. Run them from the repository root.
 
 ## Speak
 
-Place the two checkpoints from [the private model repository](https://huggingface.co/ataeff/amwf) in this directory. The default is `0002.amwf`. A single checkpoint also works with `--model PATH`.
+The default is [0002.amwf](0002.amwf). To use another voice, add `--model PATH --label NAME`. The label identifies internal sources in the trace.
 
 ```sh
 node run.js --notorch --tz Asia/Jerusalem --txt Fieldnotes.txt \
@@ -95,18 +119,43 @@ With `--notorch`, one local process evaluates the whole batch of candidates for 
 
 [demo-provider.js](demo-provider.js) shows a simulated lookup. Run `SNAPSHOT=0002 node demo-provider.js` or supply a provider of your own to `session.attach(provider)`. Its `search({question, tokens, carry, limit, time})` returns records of the form `{id, text}`. The optional time includes a POSIX instant, an IANA zone and the AML date. At most eight external passages join the twelve local passages. A late response from a detached provider is discarded. A lookup failure leaves the local route available and appears in the trace.
 
-## Train and replay
+## Train and refit
 
 ```sh
 make train CORPUS=/path/to/leo_train.jsonl
-make reference CORPUS=/path/to/leo_train.jsonl
-make test-snapshots
-make test-full
-make html
+make train CORPUS=/path/to/other.jsonl SHA256="$OTHER_SHA256"
+python3 -S refit.py 0002.amwf build/refit.amwf --steps 12 > build/receipts.json
+node run.js --notorch --model build/refit.amwf "What is music?"
 ```
 
-Training uses NoTorch by default. The historical NumPy implementation is available through `make reference`. Each run creates its own directory under `build/` with both AMWF files, unpacked tables and a training report. Use `node run.js --notorch --model build/<run>/0002.amwf` to speak with a new fit. The [model card](MODEL_CARD.md) records the exact corpus revision and the scores of each run.
+The default digest selects the [Leo revision](MODEL_CARD.md#training). For another corpus, supply its own SHA-256. Each UTF-8 JSONL line holds a two-message list or an object with a `messages` list. The first role is `user`, the second is `assistant`. Both have a nonempty `content` string. The file must support 768 merges and supply original and contrast groups on both sides of the question split.
 
-`make test-snapshots` checks the released checkpoints and both scoring paths. `make test-full` also replays every corpus question and writes per-checkpoint reports under `build/`. `make html` creates a standalone local copy of Islands 0.4 containing both checkpoints. For the optional offline browser suite, install Python Playwright and run `CHROMIUM=/path/to/chromium make test-browser`.
+Each [training run](train.py) prints a fresh directory under `build/` with both AMWF stages, unpacked tables and `training.json`. Python builds candidate groups. NoTorch initializes the tensors, scores proposals, computes gradients through its kernels and applies Adam. The [short refit](refit.py) starts from either packed stage, reconstructs the groups from the dialogue, and trains the six VOTE tensors with Chuck Loss Architect. Each receipt records the action, before and after loss on the same batch, and reward. HOLD keeps the current controls while the optimizer continues. The output is a new file.
 
-Keep checkpoints, training data and generated HTML outside Git. The repository contains the reader template. The [engineering log](NETTADOELOG.md) tracks changes to this runtime. The inherited log name in [AGENTS.md](AGENTS.md) resolves to the same file.
+## Compare two voices
+
+```sh
+node compare.js A.amwf B.amwf --notorch > build/comparison.json
+node duet.js A.amwf B.amwf build/voices.html A B
+```
+
+Open the resulting HTML offline. Ask both voices a question, then choose **Swap experts**. Each keeps its corpus and tokenizer. The entire VOTE block changes sides, including its 48 normalization values. Each question starts a fresh session. The menu lists shared normalized titles, grouping the questions where at least one reply changes. The page embeds both complete files.
+
+The CLI runs the same four combinations and records the selected replies, source IDs, scores and candidate counts. A question with only one eligible candidate cannot change its winner. Omit `--notorch` for the portable JS scorer. To compare the offline UI with NoTorch, install Python Playwright and run `CHROMIUM=/path/to/chromium python3 test-duet.py A.amwf B.amwf`.
+
+## Reproduce the early releases
+
+NumPy 2.3.5 is optional. Use it for the historical training schedule and the independent gradient checks.
+
+```sh
+python3 -m pip install 'numpy==2.3.5'
+make test-parity
+make train-numpy CORPUS=/path/to/leo_train.jsonl
+make reference CORPUS=/path/to/leo_train.jsonl
+```
+
+`make train-numpy` pairs NoTorch kernels with the original NumPy sampling and Adam. `make reference` reproduces the NumPy implementation. [MODEL_CARD.md](MODEL_CARD.md) gives the comparison commands and results.
+
+For the two-snapshot tests, copy just `0001.amwf` from the printed reference directory into the repository root alongside the tracked `0002.amwf`. Both releases also live in the [private archive](https://huggingface.co/ataeff/amwf). `make test-snapshots` checks both scoring paths. `make test-full` also replays every original question. `make html` builds Islands 0.4 with both checkpoints. Use `CHROMIUM=/path/to/chromium make test-browser` for the optional Playwright suite.
+
+Only the selected Leo release at `/0002.amwf` belongs in Git. Keep other checkpoints, corpora and generated pages under `build/`. The [engineering log](NETTADOELOG.md) records the changes. The inherited log name in [AGENTS.md](AGENTS.md) resolves to the same file.

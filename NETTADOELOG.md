@@ -2,6 +2,15 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 003 · NoTorch training, two voices and explicit recall
+
+- Selected the original Leo `0002.amwf` as the single public checkpoint. Its 588,095 bytes match the reference rebuild and the SHA-256 in the model card. The default reader runs immediately after checkout. Additional checkpoints and generated readers stay local.
+- The Python entry point imports NoTorch through `model/native.py`. The pinned binding loads the CPU library plus the AMWF loss and optimizer bridge. Both `make train` and `python3 -S refit.py` ran without site packages. Each of the two native training runs repeated byte for byte across both stages, including the training reports. The historical NumPy path and hybrid path also repeated. No submodule pin changed.
+- On the fixed historical Leo controls, native stage two scored 456/569 and 196/350 against 457/569 and 203/350 in the release. The native run changed initialization, sampler and Adam epsilon. The hybrid preserved all 6,652 comparisons across the two stages. `make test-parity` checked projections, gradients and finite differences. Maximum absolute forward and gradient errors were 1.35e-7 and 2.24e-8 or smaller.
+- `compare.js` and `duet.js` exchange VOTE in fresh sessions with independent corpora. In the local two-corpus check, both files answered all 47 shared titles. Of the 34 and 43 questions with multiple eligible candidates, swapping VOTE changed 5 and 3 respective winners. `test-duet.py` matched all 188 answers and source lists between the offline browser and native scorer. The two models and full per-question traces stay in the local comparison bundle.
+- The learned Chuck refit on the release produced 12 HOLD receipts with parameter updates. The same 202/256 held-out groups won before and after. The AMWF payload following VOTE was byte-identical. A separate memory operation added Nerava record 3 as pair 2754 in a new file. It grew by 104 bytes. Both readers found the 39-second interval with no attached provider. Tests reject duplicate questions and compare every previous token, the entire vocabulary and VOTE.
+- `make test-full` replayed all 2,753 questions on both releases. `make test-browser` initially encountered a content security policy error in Playwright's string predicate for the model selector. Replaced it with a locator value assertion. Both browser suites passed offline at 390, 820 and 1,190 pixels. The page policy is unchanged.
+
 ## 2026-12-29 · 002 · Two lighthouses
 
 - Added a verbatim excerpt and two complete turns from `0002.amwf` to the [README](README.md#two-lighthouses). The [four fictional records](examples/Nerava.txt) put Luro first so that the follow-up has a competing match.

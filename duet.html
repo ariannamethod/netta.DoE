@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>netta.DoE · Two voices</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f5ef;color:#202c30;font:16px system-ui,sans-serif;margin:0}
+main{width:min(1136px,91vw);margin:auto;padding:28px 0 44px}
+header,.tools,.byline,.foot,.mode,.rows,form,.brand,.cap{display:flex;align-items:center;gap:12px}
+header,.tools,.byline,.foot,.cap{justify-content:space-between}
+header{padding-bottom:17px;border-bottom:1px solid #b8b9b0}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.8px}
+.mark{display:grid;grid-template-columns:repeat(2,10px);gap:3px;transform:rotate(-15deg)}
+.mark i{width:10px;height:10px;border-radius:50%;background:#277661}
+.mark i:nth-child(2),.mark i:nth-child(3){background:#d15a30}
+.meta,.index,small,.foot{font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em}
+.meta{color:#48685e}.meta:before{content:"";display:inline-block;width:8px;height:8px;background:#277661;border-radius:100%;margin-right:9px}
+h1,h2,p{margin:0}
+h1,h2,.reply{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(40px,6vw,76px);line-height:1.03;letter-spacing:-.053em;margin:32px 0 23px}
+em{color:#b74423}
+button,input,select{font:inherit;color:inherit;cursor:pointer;min-width:0;max-width:100%;border:0}
+button,select{touch-action:manipulation;background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cf704d;outline-offset:2px}
+form{background:white;border:1px solid #c7cac2;border-radius:12px;padding:7px 7px 7px 18px;box-shadow:0 4px 16px #24291d07}
+input{cursor:text;flex:1;font-size:19px;padding:8px 0}
+form button{background:#1f3835;color:white;border-radius:8px;font-weight:550;padding:14px 24px}
+form button:hover{background:#2d5b51}
+.rows{gap:8px;flex-wrap:wrap;margin:13px 0 24px}
+.rows button,.rows select{background:#fff9;border:1px solid #ced0c9;border-radius:24px;font-size:14px;padding:7px 15px}
+.rows button:hover,.rows select:hover{border-color:#1b483d}
+.rows select{max-width:280px;text-overflow:ellipsis}
+.tools{flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.mode{border:1px solid #c9cbc1;border-radius:10px;padding:3px;gap:2px}
+.mode button{border-radius:7px;font-size:14px;padding:9px 15px}
+.mode button[aria-pressed=true]{background:#213d38;color:#fff}
+#summary{font-size:14px;color:#475754}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{display:flex;flex-direction:column;background:#f5e5d6;color:#452d26;--accent:#a23d1d;--rule:#54362038;--bar:#c5562f;padding:clamp(19px,2.3vw,32px);border-radius:16px;min-width:0}
+article+article{background:#1d3034;color:#f1f2e7;--accent:#a0d8bf;--rule:#ccecdf40;--bar:#8bd6b7}
+h2{font-size:clamp(28px,3.4vw,43px);letter-spacing:-.045em;overflow-wrap:anywhere}
+.byline,.cap,.foot{flex-wrap:wrap}
+.byline{border-bottom:1px solid var(--rule);padding-bottom:13px;gap:7px}
+.index,.cap{color:var(--accent)}
+.reply{font-size:clamp(20px,1.9vw,24px);line-height:1.37;letter-spacing:-.012em;padding:20px 0 28px;overflow-wrap:anywhere;white-space:pre-line;flex:1}
+.foot{font-size:12px;padding-bottom:14px;letter-spacing:0;overflow-wrap:anywhere}
+.cap{border-top:1px solid var(--rule);padding-top:14px;font-size:13px;gap:6px;overflow-wrap:anywhere}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.meter{height:5px;background:var(--rule);border-radius:12px;margin-bottom:5px;overflow:hidden}
+.meter div{height:100%;background:var(--bar)}
+small{font-size:11px;letter-spacing:0}
+footer{color:#52605f;font-size:14px;line-height:1.6;max-width:850px;margin:20px 0 0}
+@media(max-width:730px){
+ main{padding-top:17px}section{grid-template-columns:1fr}.rows{gap:6px;margin-bottom:18px}
+ .rows button,.rows select{font-size:13px;padding:6px 11px}.meta{font-size:10px;letter-spacing:0}.brand{font-size:17px}
+ h1{margin-top:24px}input{font-size:16px}form{padding-left:11px;gap:5px}form button{font-size:14px;padding:12px}
+ .mode{flex:1}.mode button{flex:1;padding:9px 5px}.tools{display:grid;grid-template-columns:1fr}
+ .byline{padding-bottom:10px}.reply{padding:14px 0 20px}.gates{gap:6px}
+}
+</style>
+<main>
+<header><div class="brand"><span aria-hidden="true" class="mark"><i></i><i></i><i></i><i></i></span>netta.DoE</div>
+<div class="meta">AMWF v1 · OFFLINE</div></header>
+<h1>One question, <em>two voices.</em></h1>
+<form><input id="q" aria-label="Your question in English" placeholder="Ask in English" required maxlength="500" autocomplete="off"><button>Ask both →</button></form>
+<div class="rows"><select id="all" aria-label="Shared questions"></select></div>
+<div class="tools">
+<div class="mode"><button id="own" aria-pressed="true">Own experts</button><button id="swap" aria-pressed="false">Swap experts ⇄</button></div>
+<p role="status" id="summary"></p>
+</div>
+<section aria-live="polite"></section>
+<footer>The portable JavaScript reader runs each question in a fresh session. Swapping VOTE exchanges all four experts and their normalization. Each voice keeps its own dialogue, vocabulary and index. The four bars show the votes for the selected reply.</footer>
+</main>
+<template id="card">
+<article>
+<div class="byline"><h2></h2><span class="index"></span></div>
+<p class="reply"></p>
+<div class="foot"><span class="refs"></span><span class="count"></span></div>
+<div class="cap"><strong></strong><span class="change"></span></div>
+<div class="gates"></div>
+</article>
+</template>
+<script>
+/* ENGINE */
+const data=/* MODELS */;
+const el=s=>document.querySelector(s);
+const models=data.weights.map((encoded,i)=>LeoIslands.core(
+  AMWF.load(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))),{label:data.names[i]}));
+const questions=data.questions, menu=el('#all'), total=questions.length;
+const changed=questions.filter(q=>q[1]);
+menu.add(new Option('All '+total+' questions',''));
+for(const mode of [true,false]){
+  const group=document.createElement('optgroup');
+  group.label=mode?'Reply changes on swap':'Same reply on swap';
+  for(const [q,change] of questions)if(change===mode)group.append(new Option(q,q));
+  menu.append(group);
+}
+const cards=models.map((base,i)=>{
+  const card=el('#card').content.firstElementChild.cloneNode(true);
+  card.querySelector('h2').textContent=data.names[i];
+  card.querySelector('.index').textContent=base.count.toLocaleString('en')+' PAIRS';
+  el('section').append(card);
+  return card;
+});
+let swapped=false, replies, question, serial=0;
+function render(){
+  el('#own').setAttribute('aria-pressed',!swapped);
+  el('#swap').setAttribute('aria-pressed',swapped);
+  el('#summary').textContent=changed.length+' of '+total+' shared questions change at least one reply on swap.';
+  cards.forEach((card,i)=>{
+    const pick=s=>card.querySelector(s), j=swapped?1-i:i;
+    const r=replies[i][j], gates=r.candidates[0]?.gates;
+    pick('.reply').textContent=r.reply||'No matching passage.';
+    pick('.refs').textContent=r.refs.join(' + ');
+    pick('.count').textContent=r.candidates.length+' candidate'+(r.candidates.length===1?'':'s');
+    pick('strong').textContent=data.names[j]+' · VOTE';
+    pick('.change').textContent=replies[i][0].reply===replies[i][1].reply?'Same reply':swapped?'Reply changed':'Changes on swap';
+    const grid=pick('.gates');
+    grid.replaceChildren();
+    if(!r.english||!gates)return;
+    gates.forEach((gate,k)=>{
+      const bar=document.createElement('div'), fill=document.createElement('div'), item=document.createElement('div');
+      bar.className='meter';
+      fill.style.width=(100*gate)+'%';
+      bar.append(fill);
+      const label=document.createElement('small');
+      label.textContent='E'+(k+1)+' · '+Math.round(gate*100)+'%';
+      item.append(bar,label);
+      grid.append(item);
+    });
+  });
+}
+async function ask(q){
+  if(!q.trim())return;
+  question=q.trim();
+  el('#q').value=question;
+  menu.value='';
+  const key=++serial;
+  const result=await Promise.all(models.map(base=>Promise.all(models.map(experts=>
+    LeoIslands.session(base,{scoreBatch:(q,answers)=>answers.map(a=>experts.vote(q,a))})
+      .ask(question,{commit:false,branch:true})))));
+  if(serial!==key)return;
+  replies=result;
+  render();
+}
+el('#own').onclick=()=>{swapped=false;render()};
+el('#swap').onclick=()=>{swapped=true;render()};
+el('form').onsubmit=e=>{e.preventDefault();ask(el('#q').value)};
+menu.onchange=()=>ask(menu.value);
+const samples=['music','poetry','home','time','intelligence']
+  .map(topic=>questions.find(([q])=>LeoIslands.canon(q)==='what is '+topic)).filter(Boolean);
+for(const [q] of samples){
+  const b=document.createElement('button'), topic=LeoIslands.canon(q).split(' ').at(-1);
+  b.textContent=topic[0].toUpperCase()+topic.slice(1);
+  b.onclick=()=>ask(q[0].toUpperCase()+q.slice(1)+(q.endsWith('?')?'':'?'));
+  el('.rows').insertBefore(b,menu);
+}
+if(samples.length)el('.rows button').click();
+else ask(questions[0][0]);
+</script>
+</html>
