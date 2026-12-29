@@ -2,6 +2,14 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 008 · Who gets to choose?
+
+- Added opt-in pre-vote rewards to the [worker trace](fork/trace.cjs) and [crossed all nine FORK and VOTE combinations](fork/cross.cjs) on Leo. All 324 original winners survived frozen replay. Three panels disagreed on 66 frozen lists. Applying a new voter only at the end versus throughout search changed 87/648 answers.
+- Added [session routing](fork/thread.cjs) and a separate temporary fit on [28 lessons](fork/lessons.cjs). Repeating one piece of evidence used to evict Luro and let it borrow Nerava’s power supply. [Tests](fork/test-choice.cjs) cover missing facts, swapped intervals, source order, role masks, a dialogue break, unchanged growth and the seed after a quote.
+- Ran the [139 three-turn MemPalace routes](fork/CHOICE.md#mempalace-routes) with all three panels. Both roles scored 114/118/132 complete routes in Leo, Janus, DoE order. Answers alone scored 41/44/137. The strongest hand control scored 121. Two passes matched across 2,502 turns.
+- Crossed the temporary fit and the live gates. With previous answers visible, DoE fit and Leo gates took all 139 cities on fixed hits and 135 full routes live. Moving one sentence cut the fixed city score to 41. [Public two-person transfers](fork/routes.cjs) gave 16/16 for the learned panels and role-aware hand rules.
+- Ran `make fork-test`, `make test-parity test-full` and `CHROMIUM=… make test-browser`. The private archive, public weights and default reader are unchanged.
+
 ## 2026-12-29 · 007 · Eight experts, zero stored dialogues
 
 - [Exported AMWS](FORMAT.md#experimental-amws-v1) from all three native v2 files. Each export is 15,056 bytes. A directory with zero AMWF files reproduced 1,536/1,536 native Leo plays from a streamed dialogue. Changing panels on that dialogue changed three of twelve eight-expert winners across voices. The [README](README.md#what-is-beauty-when-the-file-contains-no-words) quotes all three answers to the last question.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Native NoTorch for the measurement. Portable C replay mirrors its FP32 forward pass.
-static int fork_enable;
+static int fork_enable, log_ballots;
 static unsigned active_fork = 15;
 static float bank[1876];
 static const char *quote_text;
@@ -14,6 +14,8 @@ static int first_cut;
 static void fork_setup(const char *line,size_t turn){
     static int opened;
     if(!opened){
+        const char *audit=getenv("FORK_BALLOTS");
+        log_ballots=audit && !strcmp(audit,"1");
         const char *mask=getenv("FORK_OMIT"), *file=getenv("FORK_WEIGHTS");
         if (!file) die("missing FORK weights");
         if (mask && *mask) {
@@ -123,5 +125,6 @@ static void answer_vote(double *r,const char *s,size_t turn,int k){
     if(!fgets(line,sizeof line,stdin))die("missing VOTE");
     double f=strtod(line,&end);
     if(*end!='\n'||!isfinite(f)||f<0.5||f>2)die("bad VOTE");
+    if(log_ballots)fprintf(stderr,"ballot %zu %d %.17g\n",turn,k,*r);
     *r*=f;
 }

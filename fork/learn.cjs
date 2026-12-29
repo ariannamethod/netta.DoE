@@ -48,7 +48,9 @@ function preferences(base,records) {
   return rows;
 }
 function fit(base,records) {
-  const diffs=preferences(base,records);
+  return fitDifferences(preferences(base,records));
+}
+function fitDifferences(diffs) {
   if(!diffs.length)throw Error('No usable contrasts in this stream');
   const w=JSON.parse(execFileSync('python3',['-S',path.join(__dirname,'learn.py')],{
     input:JSON.stringify(diffs),encoding:'utf8'
@@ -119,4 +121,4 @@ function apply(base,rows,records,weights,focused) {
       exactAttempt:row.plays.find(p=>p.text===ref.text)?.attempt??null};
   }
 }
-module.exports={preferences,features,fit,lookup,apply};
+module.exports={fitDifferences,preferences,features,fit,lookup,apply};

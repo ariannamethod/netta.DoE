@@ -140,6 +140,22 @@ With all seven records Leo consistently gave Nerava the 12 seconds of Luro. Unde
 
 The last two columns repay the exact selected record’s copy penalty after the last play. The entire candidate sequence stays fixed. Janus recovered the 12-second sentence and still lost the 39-second one. After detachment, none of the 96 four- and eight-expert winners mentioned Nerava. Each run builds a temporary tape and leaves the file unchanged.
 
+## Which words travel between turns?
+
+The optional [reader](fork/thread.cjs) asks an external provider for records, fits 32 temporary parameters with NoTorch on 67 authored preferences and ranks whole records using the current question and two accepted exchanges. Fitting happens once before the session. A factual reply quotes the selected text with its ID. A dialogue turn runs the eight experts on a separate tape. Ties and unsupported follow-ups can return an unresolved turn. Neither checkpoint format changes.
+
+The [crossed panel experiment](fork/CHOICE.md#the-same-64-attempts) holds the ordered attempts and their pre-vote rewards fixed. Replaying the original VOTE reproduced 324 of 324 winners. A different voter at the end changed 99 of 648 decisions. In 87 of 648 comparisons the same new voter gave a different answer when active during the search.
+
+We reused the [MemPalace collection](#mempalace) below to develop the reader. Each number counts complete capital, timezone and currency routes with the exact ID and text on all three turns. Retrieval sees the complete factual history in every intervention. The mask governs the ranker's view of past turns.
+
+| History at ranking | Leo | Janus | DoE |
+| --- | ---: | ---: | ---: |
+| Questions | 0 | 0 | 0 |
+| Questions and answers | 114 | 118 | 132 |
+| Answers | 41 | 44 | 137 |
+
+The hand rule using word placement and independent support finished 121/139 routes. With answers alone, DoE confused Ottawa with Ottawa South and Taipei with New Taipei City. Holding the eight hits per city fixed, we swapped the gate function after fitting. With DoE coefficients and Leo gates the second turn reached 139/139. Putting the timezone sentence first dropped it to 41/139. DoE gates on the same fit moved from 137 to 139. [All controls, examples and replay instructions](fork/CHOICE.md#mempalace-routes).
+
 ## MemPalace
 
 ### One lighthouse, two first answers

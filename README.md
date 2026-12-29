@@ -93,6 +93,18 @@ node fork/stream.cjs build/public-8.amwf build/Leo.amws
 node fork/eight.cjs --binary build/fork-worker --text examples/Nerava.txt --learn build/Leo.amws "How often does the Nerava lighthouse flash?"
 ```
 
+## Who are you when the choices stay the same?
+
+We asked *Who are you?* on the Leo tape at seed 10. Janus guided the growth of all 64 attempts. The three voters saw the same phrases in the same order.
+
+> **Leo** · Not a mirror that reflects what you bring, and not a wall that stops you — the way water is a medium for sound.
+>
+> **Janus and DoE** · Processing, wondering.
+
+A voter also influences which attempts come next. We froze 324 lists and let all three panels decide again. They disagreed on 66 lists. [Hear the exchange and replay the ballots](fork/CHOICE.md).
+
+The [session reader](fork/CHOICE.md#carry-a-subject-across-streams) carries the subject from *What powers the Nerava lighthouse?* to *How often does it flash?* It quotes the 39-second record and lets Leo grow the next dialogue reply. On 139 three-turn MemPalace routes, showing the ranker only past answers moved DoE from 132 to 137 complete routes, Leo from 114 to 41 and Janus from 118 to 44. [Compare the role masks and changed wording](MODEL_CARD.md#which-words-travel-between-turns).
+
 ## Two lighthouses
 
 With no external source attached, checkpoint `0002.amwf` draws on Leo #1663. Here’s an excerpt.

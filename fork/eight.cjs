@@ -16,7 +16,7 @@ function flag(s){
  if(at<0)return false;
  args.splice(at,1);return true;
 }
-const dump=flag('--json'),test=flag('--test'),demo=flag('--music');
+const ballots=flag('--ballots'),dump=flag('--json'),test=flag('--test'),demo=flag('--music');
 const binary=opt('--binary'),native=opt('--native'),swap=opt('--fork-from');
 const txt=opt('--text'), recordsFile=opt('--records');
 const subset=opt('--sample'), roster=opt('--active');
@@ -28,7 +28,7 @@ const model=args.shift(),qs=test?fs.readFileSync(path.join(__dirname,'questions.
 async function main(){
  if(model==='--help'||!model||!qs.length){
   if(model!=='--help')process.exitCode=1;
-  console.log('node fork/eight.cjs [--island records.json [--focus [--quote-credit]]] [--sample PAIRS:DRAW] [--omit 1|2|3|4 | --active 13] [--native path/to/libdoe.so | --binary worker] [--seed 7] [--json] [--test | --music] [--fork-from other-8.amwf] [--text file | --records file] [--learn] [--sentences] model "What is music?"');return
+  console.log('node fork/eight.cjs [--island records.json [--focus [--quote-credit]]] [--sample PAIRS:DRAW] [--omit 1|2|3|4 | --active 13] [--native path/to/libdoe.so | --binary worker] [--seed 7] [--json [--ballots]] [--test | --music] [--fork-from other-8.amwf] [--text file | --records file] [--learn] [--sentences] model "What is music?"');return
  }
  if([model,...args].some(a=>a.startsWith('--')))throw Error('Unknown option');
  if(roster && (omit || !/^1?2?3?4?$/.test(roster)))throw Error('Use --active with distinct ascending IDs from 1234, without --omit');
@@ -36,6 +36,7 @@ async function main(){
  if(binary&&native)throw Error('Choose a built worker or a native library');
  if((test||demo)&&args.length)throw Error('Prompts are fixed in test and music modes');
  if(test&&demo||qs.some(q=>!q.trim()||Buffer.byteLength(q)>65535||/[\r\n\0]/.test(q))||!Number.isInteger(seed)||seed<0||seed+qs.length-1>4294967295)throw Error('Check run options');
+ if(ballots&&(!dump||credit||learn))throw Error('--ballots needs --json and free scoring');
  const stream=txt||recordsFile;
  if(split&&!stream)throw Error('--sentences requires AMWS input');
  if(stream&&(txt&&recordsFile||island||focus||credit||subset||swap))
@@ -67,7 +68,7 @@ async function main(){
   if(records.length)appendIsland(tape,records);
   fs.writeFileSync(weights,extra?extra.fork:fork,{mode:0o600});
   const rows=qs.flatMap((q,i)=>[4,8].map(count=>({q,seed:seed+i,count,plays:[],votes:0})));
-  p=spawn(worker,[tape,'--trace','--no-heard','--seed',String(seed),'--rounds','64'],{env:{...process.env,FORK_WEIGHTS:weights,FORK_OMIT:omit||'',FORK_ACTIVE:roster||'',FORK_QUOTE:credit&&records.length?'1':'',LC_ALL:'C'}});
+  p=spawn(worker,[tape,'--trace','--no-heard','--seed',String(seed),'--rounds','64'],{env:{...process.env,FORK_BALLOTS:ballots?'1':'',FORK_WEIGHTS:weights,FORK_OMIT:omit||'',FORK_ACTIVE:roster||'',FORK_QUOTE:credit&&records.length?'1':'',LC_ALL:'C'}});
   let failure;
   const finished=new Promise(resolve=>{p.once('error',e=>{failure=e});p.on('close',resolve)});
   p.stdin.on('error',e=>{if(e.code!=='EPIPE')p?.kill()});
@@ -94,6 +95,10 @@ async function main(){
   p=null;
   if(roster && !log.split('\n').includes('roster '+roster))throw Error('Rebuild this worker for --active');
   require('./trace.cjs').trace(rows,log,bare?0:active.count,bare?.records||records);
+  if(ballots)for(const row of rows){
+   if(!row.ballots)row.ballots=[];
+   if(row.ballots.length!==row.votes)throw Error('Rebuild this worker for --ballots');
+  }
   if(roster)for(const row of rows)if(row.count===8)row.count=4+roster.length;
   if(slice)for(const row of rows)for(const play of row.plays){
    const original=slice.selected[play.origin-1];

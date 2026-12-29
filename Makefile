@@ -72,4 +72,5 @@ fork-test: fork-worker
 	$(PYTHON) -S fork/train.py 0002.amwf "$$dir/public-8.amwf"; \
 	DOE_NATIVE=build/libdoe.so $(NODE) fork/test.cjs "$$dir/public-8.amwf" 0002.amwf; \
 	$(NODE) fork/beacon.cjs build/fork-worker "$$dir/public-8.amwf" 1; \
-	$(NODE) fork/test-stream.cjs build/fork-worker "$$dir/public-8.amwf"
+	$(NODE) fork/test-stream.cjs build/fork-worker "$$dir/public-8.amwf"; \
+	$(NODE) fork/test-choice.cjs build/fork-worker "$$dir/public-8.amwf"

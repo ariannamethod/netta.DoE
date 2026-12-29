@@ -20,6 +20,11 @@ function trace(rows, log, count, records) {
         item.startRecord=start.id;
       }
       at(turn).plays.push(item);
+    } else if (line.startsWith('ballot ')) {
+      const [,turn,attempt,value]=line.split(' ').map(Number);
+      const row=at(turn), p=row.plays.at(-1);
+      if(!p||p.attempt!==attempt||!Number.isFinite(value))throw Error('Invalid ballot');
+      (row.ballots??=[]).push({attempt,value});
     } else if (line.startsWith('restore ')) {
       const m=line.match(/^restore (\d+) from=(\d+) to=(\d+)$/);
       if (!m) throw Error('Invalid restore');

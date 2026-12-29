@@ -4,6 +4,8 @@ Four experts influence the next move as a phrase grows. Four evaluate an eligibl
 
 [Run the experts with an external stream](EXPERIMENTS.md) to export an AMWS file, pipe in a fresh dialogue or atlas and fit a temporary selector. The same guide covers active expert IDs, five-fold roster comparisons and matched-size refits.
 
+[Freeze a list of attempts and change the voter](CHOICE.md), or carry a subject across two external streams. The session reader exposes the source ID for a quotation, a separate dialogue path and an unresolved state.
+
 ## Grow a voice from a local checkpoint
 
 From the repository root, use Node.js 22+, Python 3, a C11 compiler and a little-endian host. The public Leo checkpoint supplies the dialogue and the original four answer experts.
