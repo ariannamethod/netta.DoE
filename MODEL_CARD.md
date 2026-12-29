@@ -1,8 +1,8 @@
 # netta.DoE · Model card
 
-**One file holds the dialogue and the experts who decide how it speaks.**
+**netta.DoE is one language model. Leo and Janus are two variants trained on different dialogues.**
 
-One AMWF v1 architecture speaks in two voices. We trained independent sets of four experts on [Leo](https://github.com/ariannamethod/leo2) and Janus’s WTForacle dialogue. The island of passages available to them changes with the question. A reader can connect a second source, follow a topic for several turns, then disconnect that source without retraining or rewriting the model.
+The corpus supplies the words and the turns of a conversation. Four learned experts help choose between possible replies. Each AMWF checkpoint holds both the dialogue tape and the experts. Islands is the runtime that reads the file, builds candidates for each turn and connects outside sources.
 
 [Run the model](README.md#speak) · [Two voices](#leo-and-janus) · [MemPalace](#mempalace) · [AMWF v1](FORMAT.md) · [Training code](train.py) · [Runtime history](NETTADOELOG.md)
 
@@ -10,9 +10,9 @@ One AMWF v1 architecture speaks in two voices. We trained independent sets of fo
 
 The two native fits use the same [NoTorch trainer](train.py), two stages of 14 epochs, Adam, 24 input features and four experts of width 16. Each run learns its own byte merges, feature statistics and VOTE parameters. Each file carries its own question index and dialogue. Both have 1,828 trainable FP32 scalars.
 
-| Native stage two | Leo | Janus |
+| Native stage two | netta.DoE · Leo | netta.DoE · Janus |
 | --- | ---: | ---: |
-| English dialogue | leo_train | WTForacle |
+| English dialogue | [leo_train.jsonl](https://github.com/ariannamethod/leo2/blob/main/leo_train.jsonl) | WTForacle |
 | Question and answer pairs | 2,753 | 7,591 |
 | AMWF bytes | 588,095 | 1,350,336 |
 | Training groups, five-way + four-way | 2,182 + 1,565 | 6,034 + 5,925 |
@@ -135,6 +135,39 @@ The two releases share the same vocabulary, roles, index and tape. Only VOTE and
 4. All four experts read the vector. Each produces a proposal and a vote. The runtime blends their joint score with lexical coverage, anchoring and source relevance. The trace exposes where the answer came from.
 
 The external interface accepts records from a caller. The included [field notebook](Fieldnotes.txt) is fiction. The reader can use another model or a database through the same [provider interface](demo-provider.js). The current runtime keeps working history in memory. Dialogue leaves the trained parameters frozen. An explicit [memory write](README.md#remember-one-observation) adds a selected observation to the dialogue of a new file. A [refit](refit.py) updates the learned parameters and preserves the dialogue.
+
+### Whole replies and new combinations
+
+A full answer is a valid candidate. During [training](#training) the intact turn is the target, and a cut or a splice is one of the alternatives. At inference, `What is a lighthouse?` and `What is a kettle?` each leave one eligible candidate in Leo 0002. The reader returns #1663 and #1950 respectively. The experts score each reply, but with a single eligible candidate there is no other winner to choose.
+
+Try the same question twice in a fresh process.
+
+```sh
+node run.js --trace "What is memory?"
+node run.js --trace --branch "What is memory?"
+```
+
+The default reader selects the complete Leo #28 from 13 options. Its opening is “The past reaching into the present and touching it.” With `--branch`, the reader joins #388 to #28 at “memory is” and returns this sentence.
+
+> Every time a memory is rebuilt from fragments at the moment of recall, colored by who you are now, not who you were then.
+
+In this example the bridge spans two BPE tokens. The opening “Every time” sets up a main clause that never arrives. The trace preserves both original sentences so the join can be inspected.
+
+Why does the complete reply win by default? The reader gives #28 a base score of 6.95 and the bridge 5.22. Each score can move by at most 0.85 through the expert vote. Even with the strongest possible vote for the bridge and against the intact reply, #28 wins 6.10 to 6.07. [The ranking control](test-trace.js) checks this by saturating the two scores in opposite directions.
+
+The flag `--branch` gives priority to bridges with query coverage above 0.999. When none qualify, all normally eligible answers remain in play.
+
+[Replay](replay.js) asks every question on a checkpoint's own tape with the portable JavaScript scorer, an empty history and no external source. The default reader returned a whole reply for every question. We counted how often the eligible set included a BPE join, then tried `--branch` on those questions.
+
+| Checkpoint | Questions | One option | Several options | Any BPE option | BPE wins with `--branch` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Leo · public 0002 | 2,753 | 1,214 | 1,539 | 176 | 127 |
+| Leo · NoTorch stage two | 2,753 | 1,214 | 1,539 | 176 | 127 |
+| Janus · NoTorch stage two | 7,591 | 3,014 | 4,577 | 15 | 7 |
+
+What would happen if we removed all whole replies from those candidate sets? Leo would have no answer on 2,577 questions and Janus on 7,576. Multiple options often mean a choice between several intact turns.
+
+Run `node replay.js` for the public checkpoint. To compare local fits, pass their paths as additional arguments, for example `node replay.js 0002.amwf build/Leo.amwf build/Janus.amwf`. The report contains counts and filenames only.
 
 ### Four votes
 

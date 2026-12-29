@@ -33,18 +33,30 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as folder:
     send('What else?');check('Lake Eno')
     with page.expect_download() as dl:loc('#save').click()
     out=Path(folder)/'log.json';dl.value.save_as(out)
-    turns=json.loads(out.read_text())['dialogue']
+    saved=json.loads(out.read_text())
+    assert (saved['modelName'],saved['variant'],saved['model'])==('netta.DoE','Leo','0002.amwf')
+    turns=saved['dialogue']
+    assert [t['replyForm'] for t in turns[1::2]]==['mixed','source-record','source-record']
+    assert [t['options'] for t in turns[1::2]]==[2,1,1]
     assert [m['role'] for m in turns]==['user','assistant']*3
     loc('#off').click();send('What did Virello record during the earthquake?');check('нет близкого')
     loc('#txt').set_input_files(str(root/'Fieldnotes.txt'));page.get_by_text('Fieldnotes.txt',exact=True).first.wait_for();check('4.7')
     loc('#sample').click();page.get_by_role('button',name='Маяк').click();check('love at a distance')
     loc('#off').click();loc('#clear').click()
     loc('#model').select_option('1');check('spider')
-    loc('#weight').set_input_files(str(root/'0002.amwf'))
+    loc('#weight').set_input_files({'name':'Sample.amwf','mimeType':'application/octet-stream','buffer':(root/'0002.amwf').read_bytes()})
     expect(loc("#model")).to_have_value("custom")
     check('spider')
+    expect(loc('#variant')).to_have_text('Sample')
+    send('What is a kettle?')
+    expect(loc('.turn').last.locator('summary').first).to_contain_text('Sample #1950')
+    expect(loc('.turn').last).to_contain_text('Реплика целиком')
     loc('#weight').set_input_files({'name':'bad.amwf','mimeType':'application/octet-stream','buffer':b'broken'})
     loc('#notice').wait_for();assert 'не открыт' in loc('#notice').inner_text()
+    expect(loc('#variant')).to_have_text('Sample')
+    loc('#model').select_option('2')
+    expect(loc('#variant')).to_have_text('Leo')
+    expect(loc('.turn').last.locator('summary').first).to_contain_text('Leo #1950')
     send('Why does resonance matter?');check('Two notes')
     loc('#paste').click();note.fill('The meridian of Avendra is marked by a golden clock. <img src="/test" onerror="alert(1)">');loc('#apply').click()
     send('What marks the meridian of Avendra?');check('golden clock')

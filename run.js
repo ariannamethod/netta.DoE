@@ -22,6 +22,9 @@ async function main(){
   else prompts.push(a);
  }
  const blocks=format.load(fs.readFileSync(model));
+ const checkpoint=path.basename(model);
+ const builtIn=['0001.amwf','0002.amwf'].includes(checkpoint)&&path.resolve(model)===path.join(__dirname,checkpoint);
+ label=label?.trim()||(builtIn?'Leo':engine.fileLabel(checkpoint));
  const base=engine.core(blocks,{label});
  const scoreBatch=native?require('./native-vote').scorer(blocks['votes.f32']):null;
  let clock,describe;
@@ -49,13 +52,14 @@ async function main(){
     return;
   }
   const r=await s.ask(q,{branch:true,onlyBranch:branch}),c=r.candidates[0];
-  if(trace)console.log(JSON.stringify({question:q,answer:r.reply,time:r.time,backend:native?"notorch":"js",sources:r.refs,route:r.kind,branch:c?.trace||null,
+  if(trace)console.log(JSON.stringify({modelName:'netta.DoE',variant:label,checkpoint,replyForm:r.replyForm,
+     question:q,answer:r.reply,time:r.time,backend:native?"notorch":"js",sources:r.refs,route:r.kind==='leo'?'corpus':r.kind,branch:c?.trace||null,
      gates:r.english?c?.gates:undefined,keys:r.plan.tokens,carry:r.plan.carry,options:r.candidates.length,error:r.error},null,2));
   else console.log(r.reply||'[no match]',r.refs.join(' + '));
  }
  if(prompts.length){for(const q of prompts)await turn(q);return}
  const chat=readline.createInterface({input:process.stdin,output:process.stdout,prompt:'> '});
- if(process.stdin.isTTY){console.log(path.basename(model),'• /txt file.txt   /off   /branch   /time   /trace   /reset   /quit');chat.prompt()}
+ if(process.stdin.isTTY){console.log('netta.DoE ·',label,'·',checkpoint,'• /txt file.txt   /off   /branch   /time   /trace   /reset   /quit');chat.prompt()}
  for await(const line of chat){
   const q=line.trim();if(q==='/quit')break;
   try{

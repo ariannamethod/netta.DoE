@@ -1,5 +1,7 @@
 # AMWF v1
 
+AMWF is the file format for netta.DoE checkpoints. Each file stores one variant’s dialogue in TAPE and its expert parameters and normalization values in VOTE. The reader supplies display names such as Leo and Janus. AMWF v1 has no field for the variant name.
+
 Integers are little-endian. The 32-byte header follows the Python struct layout `<4sHHIIIHHHHI`. Fields are magic AMWF, format version 1, section count 6, file length in bytes, dialogue pair count, total token count, vocabulary size 1024, expert count 4, hidden width 16, feature count 24 and CRC32 of the directory.
 
 Six directory entries start at byte 32. Each `<4sIII` entry holds a four-byte section name, absolute byte offset, byte length and CRC32 over that section. Payloads start on four-byte boundaries. The directory ends at byte 128.
