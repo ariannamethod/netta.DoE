@@ -47,7 +47,8 @@ function render(r,base,branch,starter){
  const t=add($('chat'),'article','','turn');
  const c=r.candidates[0];const trace=c?.trace;
  const user=add(t,'div',r.q,'user');user.dir='auto';
- const route=trace?'Ветка BPE':({leo:'Корпус',mixed:'Корпус + текст',source:'Текст',empty:'Нет совпадения'}[r.kind]);
+ const route={'corpus-reply':'Реплика целиком','source-record':'Запись целиком',
+   bpe:'Ветка BPE',mixed:'Корпус + текст',empty:'Нет совпадения'}[r.replyForm];
  add(t,'div',route+'  ·  '+model.replace(/\.amwf$/i,'')+(starter?'  ·  Пример':''),'eyebrow by');
  const text=r.reply||(r.plan.more?'В этой теме я не нашёл другого подходящего фрагмента.':'В доступных фрагментах нет близкого ответа. Попробуй назвать тему или подключи текст.');
  const p=add(t,'div','','reply');p.dir='auto';
@@ -78,7 +79,7 @@ function render(r,base,branch,starter){
  const chat=$('chat');chat.scrollTop+=t.getBoundingClientRect().top-chat.getBoundingClientRect().top;
  channels($('votes'),r.english&&c);
  $('hint').textContent=c&&r.english?'Доля каждого голоса при выборе последней реплики.':!r.english?'Для этого языка доступен поиск по словам.':'Близких реплик нет.';
- log.push({role:'user',text:r.q},{role:'assistant',text:r.reply,refs:r.refs,route,branch:trace||null});
+ log.push({role:'user',text:r.q},{role:'assistant',text:r.reply,refs:r.refs,route,replyForm:r.replyForm,options:r.candidates.length,branch:trace||null});
  $('save').disabled=$('retry').disabled=false;
 }
 async function send(q,starter=false){
@@ -95,9 +96,10 @@ async function send(q,starter=false){
  }catch(e){if(ticket===serial)notify(e.message)}
  finally{if(ticket===serial)$('send').disabled=false}
 }
-function load(data,name){
- const b=AMWF.load(data),base=LeoIslands.core(b),next=LeoIslands.session(base);
+function load(data,name,label=LeoIslands.fileLabel(name)){
+ const b=AMWF.load(data),base=LeoIslands.core(b,{label}),next=LeoIslands.session(base);
  next.attach(provider);B=base;S=next;model=name;
+ $('variant').textContent=label;
  $('size').textContent=(data.length/1024).toFixed(1)+' КиБ · '+B.count.toLocaleString('ru-RU')+' пар';
  const q=last;reset();controls();if(q||!provider)send(q||opening,!q);
 }
@@ -111,7 +113,7 @@ function install(text,name){
 }
 $('model').onchange=()=>{
  const k=$('model').value;
- try{if(k==='custom')load(custom.data,custom.name);else load(bytes(weights[k]),'000'+k+'.amwf');selected=k}
+ try{if(k==='custom')load(custom.data,custom.name);else load(bytes(weights[k]),'000'+k+'.amwf','Leo');selected=k}
  catch(e){$('model').value=selected;notify(e.message)}
 };
 $('load').onclick=()=>$('weight').click();
@@ -146,8 +148,8 @@ $('retry').onclick=()=>send(last);
 $('ask').onsubmit=e=>{e.preventDefault();if(!$('send').disabled)send($('q').value)};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!$('send').disabled)send($('q').value)}};
 $('save').onclick=()=>{
- const blob=new Blob([JSON.stringify({model,source:fileName,dialogue:log},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({modelName:'netta.DoE',variant:$('variant').textContent,model,source:fileName,dialogue:log},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);const a=document.createElement('a');
  a.href=url;a.download='dialogue-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
-try{load(bytes(weights[2]),'0002.amwf')}catch(e){notify(e.message)}
+try{load(bytes(weights[2]),'0002.amwf','Leo')}catch(e){notify(e.message)}

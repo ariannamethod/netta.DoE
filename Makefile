@@ -35,6 +35,7 @@ test-parity: test
 test-snapshots: test
 	$(NODE) dialogue-test.js
 	$(NODE) test-votes.js
+	$(NODE) test-trace.js
 	@for id in 0001 0002; do SNAPSHOT=$$id $(NODE) tests.js > build/probes-$$id.json || exit 1; done
 
 test-full: test-snapshots

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Острова · Arianna Method</title>
+<title>netta.DoE · Острова</title>
 <style>
+#variant{overflow-wrap:anywhere;text-transform:none}
 :root{--ink:#1c353a;--sea:#11625f;--muted:#5c6f71;--edge:#d4dfda;--glow:#fbfaf6;--accent:#ffb87b;color:var(--ink);background:#f3f3ed;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light}
 *{box-sizing:border-box}body{margin:0}main{max-width:1120px;padding:0 27px;margin:0 auto 30px}button,textarea,select{font:inherit;color:inherit}
 button,select{background:white;border:1px solid #c4d2cd;padding:9px 13px;border-radius:10px;font-size:14px;line-height:1.4;cursor:pointer}button:hover,select:hover{border-color:var(--sea);background:#edf7f3}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d38442;outline-offset:2px}
@@ -40,16 +41,16 @@ dialog{color:inherit;background:var(--glow);border:none;border-radius:18px;width
 <path d="M551 146q40-8 57-22t47-10q25 1 45-12v62H453Z" fill="#102e39"/>
 <path d="M604 111l5-46h10l4 46" fill="#f8e3bd"/><path d="M607 81h14l1 13h-16Z" fill="#d8704f"/><path d="M606 64h16v4h-16zm2-2V51h12v11zm-3-11 9-8 9 8z" fill="#133741"/><path d="M610 54h8v7h-8z" fill="#ffe0a7"/><path d="M610 54 385 34l4 33 221-7" fill="#ffdeb1" opacity=".13"/><rect width="700" height="164" fill="url(#fade)"/>
 </svg>
-<div class="eyebrow">Локальный диалог　/　0.4</div><h1>Острова</h1><p>Четыре эксперта и голос Лео</p></div>
+<div class="eyebrow">Острова 0.4　/　<span id="variant">Leo</span></div><h1>netta.DoE</h1><p>Диалоговый корпус и четыре эксперта</p></div>
 <noscript>Для разговора открой этот файл в браузере с JavaScript. Подключение к интернету не требуется.</noscript>
 <div id="notice" class="notice" role="alert" hidden></div>
 <div class="grid">
 <aside>
-<section><h3><label for="model">Веса</label></h3><select id="model"><option value="2">0002.amwf</option><option value="1">0001.amwf</option></select><button id="load" class="plain">Открыть .amwf</button><input type="file" id="weight" accept=".amwf" hidden><div id="size" class="quiet"></div></section>
+<section><h3><label for="model">Веса</label></h3><select id="model"><option value="2">Leo · 0002.amwf</option><option value="1">Leo · 0001.amwf</option></select><button id="load" class="plain">Открыть .amwf</button><input type="file" id="weight" accept=".amwf" hidden><div id="size" class="quiet"></div></section>
 <section id="data"><div class="row"><h3>Источник</h3><button id="off" class="plain" hidden>Отключить</button></div>
 <p class="quiet"><span id="source">Только корпус</span><span id="count"></span></p>
 <div class="tools"><button id="sample" class="primary">Пример со станцией</button><button id="loadtxt">Файл TXT</button><button id="paste">Вставить текст</button></div><input id="txt" type="file" accept=".txt,.md,text/plain" hidden></section>
-<section id="voice"><h3>Голоса экспертов</h3><div id="votes"></div><p class="quiet" id="hint">Доля каждого голоса при выборе последней реплики.</p><details><summary>Что внутри</summary><p class="small">В обоих файлах один диалоговый корпус. В 0002 четыре эксперта дополнительно учились отличать целый ответ от его начала и от фразы с чужой концовкой.</p><p class="small">В обычном режиме все варианты участвуют в голосовании. «Предпочесть ветку BPE» даёт приоритет новым сочетаниям двух фраз с общим участком. Такой переход может изменить смысл.</p></details></section>
+<section id="voice"><h3>Голоса экспертов</h3><div id="votes"></div><p class="quiet" id="hint">Доля каждого голоса при выборе последней реплики.</p><details><summary>Что внутри</summary><p class="small">Встроенные 0001 и 0002 хранят один и тот же корпус Лео. При загрузке своего файла ты увидишь его имя в подписях к репликам. В 0002 четыре эксперта дополнительно учились отличать целый ответ от его начала и от фразы с чужой концовкой.</p><p class="small">В обычном режиме все варианты участвуют в голосовании. «Предпочесть ветку BPE» даёт приоритет новым сочетаниям двух фраз с общим участком. Такой переход может изменить смысл.</p></details></section>
 </aside>
 <section class="paper">
 <div class="top"><h2>Диалог</h2><div class="right"><button id="save" class="plain">Сохранить</button><button id="clear" class="plain">Новый диалог</button></div></div>

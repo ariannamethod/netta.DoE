@@ -2,6 +2,14 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 005 · One model, two variants and the origin of each reply
+
+- Named **netta.DoE · Leo** and **netta.DoE · Janus** in the [README](README.md) and [joint model card](MODEL_CARD.md#leo-and-janus). [AMWF](FORMAT.md) carries the tape and trained weights. The variant label belongs to the reader.
+- A custom file could appear as Leo in the CLI and offline reader. Both now derive a display label from the filename. The CLI accepts an explicit `--label` and calls the internal route `corpus` (previously `leo`). The core keeps the original kind tags. Traces and browser exports distinguish an intact reply, external record, mixed answer, BPE join and empty result.
+- [Replayed](replay.js) every stored question without history or an external source. All default winners were whole replies. Both public Leo 0002 and the paired NoTorch Leo had a BPE alternative on 176 of 2,753 questions. Janus had one on 15 of 7,591. With branch preference, 127 and 7 respectively selected a join.
+- For *What is memory?* the new combination stops at a dependent clause. The public reader prefers #28 even when the [control](test-trace.js) gives the bridge the largest possible neural advantage. The base gap is 1.73 and the vote can move the difference by at most 1.70. Candidate construction, scoring and checkpoints stay unchanged.
+- The new CLI test first failed on the missing model name. It now covers all five forms, a renamed checkpoint, label override, branch fallback and the ranking control. Ran `make test-parity`, `make test-full`, `make test-browser` and the final `node test-trace.js`. The browser test checks the mixed station reply and two external follow-ups, file switching and invalid import recovery. Offline `test-duet.py` matched NoTorch on 188 answers and source lists.
+
 ## 2026-12-29 · 004 · Full source records, two voices and MemPalace
 
 - The text provider indexed every distinct term. Candidate filtering considered the first 48 only. A lookup for Virello found the row on all seven fixtures. Before the fix the reader lost positions 49, 56, 100 and 220. The reader now examines every key in each bounded external record. The 48-key query limit, local title policy, 1,200-character TXT chunking and 1,600-character provider boundary stay in place.

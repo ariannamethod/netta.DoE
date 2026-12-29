@@ -2,31 +2,40 @@
 
 **The model lives in the weights. This repository runs it.**
 
-A single AMWF file carries a dialogue, the byte vocabulary that gives it a voice, the boundaries between the two speakers, and four trained experts that vote on whole replies. A question brings a small part of that dialogue into play. An outside source can join it for one turn or stay connected across a conversation.
+**netta.DoE** is one language model. **Leo** and **Janus** are its two variants. We trained each on a different dialogue corpus, giving it its own vocabulary, index and four experts.
+
+| Variant | Dialogue | Pairs | Checkpoint |
+| --- | --- | ---: | --- |
+| netta.DoE · Leo | [leo_train.jsonl](https://github.com/ariannamethod/leo2/blob/main/leo_train.jsonl) | 2,753 | [0002.amwf](0002.amwf) |
+| netta.DoE · Janus | WTForacle | 7,591 | Private archive |
+
+The voice starts in the dialogue tape. [AMWF](FORMAT.md) stores that tape and the learned weights together. The Islands reader can offer a whole reply, join two passages or bring in an outside record. The experts help rank those candidates alongside the reader’s checks for relevance.
 
 [Model card](MODEL_CARD.md) · [Binary format](FORMAT.md) · [Engineering log](NETTADOELOG.md) · [Arianna Method Manifesto](ARIANNA_METHOD_MANIFESTO.md)
 
 ## First conversation
 
-[Leo 0002](0002.amwf) travels with the reader. From a checkout with Node.js 22 or newer, ask it a question offline.
+The checkout includes **netta.DoE · Leo**, checkpoint 0002. Ask a question offline with Node.js 22 or newer.
 
 ```sh
-node run.js "What is music?"
+node run.js --trace "What is a kettle?"
 ```
 
-> **Leo #64** · Organized time. Not organized sound — sound is just the medium. What music organizes is duration.
+> **Leo #1950** · A kettle boiling is the emotion of anticipation fulfilled — the quiet heating, the first whisper, the mounting rumble, the whistle. It says: the waiting is over, the warmth is ready.
+
+The reader returns the entire reply, so we know what “It” refers to in the second sentence. The trace shows `replyForm` as `corpus-reply` and `options` as 1. Only one answer qualified. Ask *What is music?* and twelve candidates compete. [See how the two variants answer and when they combine passages](MODEL_CARD.md#whole-replies-and-new-combinations).
 
 To hear the same file through NoTorch, run `make deps && make`, then `node run.js --notorch "What is music?"`. For training and short refits the [Python entry point](train.py) uses [NoTorch's own binding](model/native.py). [Compare two voices](#compare-two-voices) to hear what changes when their experts trade places.
 
 ## One architecture, two voices
 
-We trained the same four-expert AMWF architecture twice through NoTorch. Leo learned from 2,753 dialogue pairs. Janus learned from 7,591 pairs in WTForacle. Here is how each opens an answer to *What is music?*
+We trained netta.DoE independently on each corpus with NoTorch. Here is how each opens an answer to *What is music?*
 
 > **Leo #64** · Organized time. Not organized sound — sound is just the medium. What music organizes is duration.
 >
 > **Janus #76** · emotion running through physics. ngl. sound waves doing their little dance because some ape got bored and wanted to feel something.
 
-On 47 shared questions, [trading the full VOTE blocks](#compare-two-voices) changed five answers from Leo's dialogue and three from Janus's. The [joint model card](MODEL_CARD.md#leo-and-janus) follows all eight choices. The checkout ships with the original Leo 0002. Janus stays in the private model archive.
+On 47 shared questions, [trading the full VOTE blocks](#compare-two-voices) changed five answers from Leo's dialogue and three from Janus's. The [joint model card](MODEL_CARD.md#leo-and-janus) follows all eight choices.
 
 ### A walk through MemPalace
 
@@ -84,7 +93,7 @@ Save note 3 under a new question. The next process opens only the resulting AMWF
 ```sh
 node remember.js 0002.amwf build/nerava.amwf examples/Nerava.txt 3 \
   "How often does the Nerava lighthouse flash?"
-node run.js --notorch --model build/nerava.amwf \
+node run.js --notorch --model build/nerava.amwf --label Leo \
   "How often does the Nerava lighthouse flash?" "How often does it flash?"
 ```
 
@@ -117,7 +126,9 @@ For an existing checkout, run `make deps` first. The checks exercise both optimi
 
 ## Speak
 
-The default is [0002.amwf](0002.amwf). To use another voice, add `--model PATH --label NAME`. The label identifies internal sources in the trace.
+The default is [Leo 0002](0002.amwf). Open another checkpoint with `--model PATH`. The reader labels the original 0001 and 0002 files in the repository root as Leo. For other paths it uses the filename without its extension. Pass `--label Janus` to set a display name explicitly. The offline page also uses the filename for imports.
+
+The CLI trace reports `modelName`, `variant`, `checkpoint` and the number of eligible `options`. Read `replyForm` to distinguish a whole dialogue reply (`corpus-reply`), a whole external record (`source-record`), a dialogue opening plus a record (`mixed`), a token bridge (`bpe`) or no match (`empty`). In CLI traces, the internal `route` is now called `corpus` (formerly `leo`) for either variant.
 
 ```sh
 node run.js --notorch --tz Asia/Jerusalem --txt Fieldnotes.txt \
@@ -151,7 +162,7 @@ A query carries up to 48 distinct keys. The runtime matches those keys against t
 make train CORPUS=/path/to/leo_train.jsonl
 make train CORPUS=/path/to/other.jsonl SHA256="$OTHER_SHA256"
 python3 -S refit.py 0002.amwf build/refit.amwf --steps 12 > build/receipts.json
-node run.js --notorch --model build/refit.amwf "What is music?"
+node run.js --notorch --model build/refit.amwf --label Leo "What is music?"
 ```
 
 The default digest selects the [Leo revision](MODEL_CARD.md#training). For another corpus, supply its own SHA-256. Each UTF-8 JSONL line holds a two-message list or an object with a `messages` list. The first role is `user`, the second is `assistant`. Both have a nonempty `content` string. The file must support 768 merges and supply original and contrast groups on both sides of the question split.

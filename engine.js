@@ -321,10 +321,15 @@ function session(base,{window=24,clock=null,scoreBatch=null}={}){
   if(chosen&&commit&&use){
     memory.push({user:q,leo:reply,focus,refs:chosen.refs.slice(),time:time&&structuredClone(time)});memory=memory.slice(-window);epoch++;
   }
-  return {q,reply,time,walks:walked.length,kind:chosen?.kind||'empty',refs:chosen?.refs||[],plan,island,candidates:show,english,error};
+  // A BPE bridge can draw from one origin or both. Its form is independent of its route.
+  const replyForm=!chosen?'empty':chosen.trace?'bpe':chosen.lead?'mixed':
+    chosen.kind==='source'?'source-record':'corpus-reply';
+  return {q,reply,replyForm,time,walks:walked.length,kind:chosen?.kind||'empty',refs:chosen?.refs||[],plan,island,candidates:show,english,error};
  }
  return {ask,attach,clear:()=>attach(provider),history:()=>JSON.parse(JSON.stringify(memory))};
 }
-return {core,textProvider,session,features,keys,canon,terms};
+// AMWF v1 has no variant field. Use the file stem as a display label for imports.
+const fileLabel=name=>name.replace(/\.amwf$/i,'').trim()||'AMWF';
+return {core,textProvider,session,features,keys,canon,terms,fileLabel};
 })();
 if(typeof module!=='undefined')module.exports=LeoIslands;
