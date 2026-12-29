@@ -1,7 +1,6 @@
 """Dialogue tables, byte BPE, 24 turn features and ranking panels."""
 import collections, json, math, re, struct
 from pathlib import Path
-import numpy as np
 
 def put(name, data):
     p=Path(name)
@@ -122,20 +121,24 @@ def features(q,a):
 # Each row holds one authentic turn and four controls; no candidate position given.
 LABELS=['off_topic','splice','loop','cut']
 def panel(pairs,seed):
-    r=np.random.default_rng(seed)
+    import numpy as np
+    return np.array(raw_panel(pairs, np.random.default_rng(seed).integers), dtype=np.float32)
+
+
+def raw_panel(pairs, randint):
     out=[]
     for i,(q,a) in enumerate(pairs):
         w=a.split()
         if len(w)<14: continue
-        other=pairs[(i+int(r.integers(1,len(pairs))))%len(pairs)][1]
+        other=pairs[(i+int(randint(1,len(pairs))))%len(pairs)][1]
         ow=other.split()
-        j=int(r.integers(len(w)//3,2*len(w)//3+1))
+        j=int(randint(len(w)//3,2*len(w)//3+1))
         # Splice at a sentence boundary where available, otherwise within a sentence.
         s=re.split(r'(?<=[.!?])\s+',a.strip()); b=re.split(r'(?<=[.!?])\s+',other.strip())
         blend=(s[0]+' '+' '.join(b[1:]) if len(s)>1 and len(b)>1 else
                ' '.join(w[:j]+ow[len(ow)//2:]))
-        length=int(r.integers(4,min(13,j)+1))
+        length=int(randint(4,min(13,j)+1))
         loop=' '.join(w[:j]+w[j-length:j]+w[j:])
-        cut=' '.join(w[:int(r.integers(len(w)//2,len(w)))])
+        cut=' '.join(w[:int(randint(len(w)//2,len(w)))])
         out.append([features(q,z) for z in [a,other,blend,loop,cut]])
-    return np.array(out,dtype=np.float32)
+    return out

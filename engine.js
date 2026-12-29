@@ -61,7 +61,7 @@ function lookup(index,tokens,limit){
  }
  return [...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)||a-b).slice(0,limit);
 }
-function core(b){
+function core(b,{label='Leo'}={}){
  const u=Array.from({length:256},(_,i)=>[i]),m=view(b['merges.u16']),rules=new Map();
  for(let i=0;i<m.byteLength;i+=4){
   const a=m.getUint16(i,true),z=m.getUint16(i+2,true);
@@ -107,7 +107,7 @@ function core(b){
     for(const [title,ids] of titles)if((' '+title+' ').includes(' '+question+' '))matches.push(...ids);
    }
    return uniq([...matches,...lookup(index,ts,12)]).slice(0,12).map(id=>({
-     id:String(id+1),origin:'leo',ref:'Leo #'+(id+1),title:read(id,0),text:read(id,1)}));
+     id:String(id+1),origin:'leo',ref:label+' #'+(id+1),title:read(id,0),text:read(id,1)}));
  }
  return {read,encode,decode,count:b.count,vote:parliament(b['votes.f32']),search,
    hasTitle:q=>titles.has(canon(q)),df:k=>index.get(k)?.length||0};
@@ -124,7 +124,7 @@ function textProvider(text,name='TXT'){
    for(const term of keys(line,Infinity))add(index,term,id);
   }
  }
- return {name,count:docs.length,async search({tokens,limit}){
+ return {name,count:docs.length,record:id=>docs[id-1],async search({tokens,limit}){
   return lookup(index,tokens,limit).map(id=>({id:String(id+1),text:docs[id]}));
  }};
 }
@@ -324,6 +324,6 @@ function session(base,{window=24,clock=null,scoreBatch=null}={}){
  }
  return {ask,attach,clear:()=>attach(provider),history:()=>JSON.parse(JSON.stringify(memory))};
 }
-return {core,textProvider,session,features,keys};
+return {core,textProvider,session,features,keys,canon,terms};
 })();
 if(typeof module!=='undefined')module.exports=LeoIslands;

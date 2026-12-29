@@ -1,5 +1,5 @@
 """Synthetic pass through all four experts, including both loss shapes."""
-import train
+from model import compat as train
 import numpy as np
 from model import notorch, reference
 

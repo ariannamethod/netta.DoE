@@ -1,5 +1,5 @@
 """Optional UI test for developers. Uses Playwright and installed Chromium."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import json, shutil, tempfile, os
 root=Path(__file__).resolve().parent
@@ -41,7 +41,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as folder:
     loc('#off').click();loc('#clear').click()
     loc('#model').select_option('1');check('spider')
     loc('#weight').set_input_files(str(root/'0002.amwf'))
-    page.wait_for_function("document.getElementById('model').value === 'custom'")
+    expect(loc("#model")).to_have_value("custom")
     check('spider')
     loc('#weight').set_input_files({'name':'bad.amwf','mimeType':'application/octet-stream','buffer':b'broken'})
     loc('#notice').wait_for();assert 'не открыт' in loc('#notice').inner_text()

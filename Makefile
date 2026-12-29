@@ -1,10 +1,11 @@
 PYTHON ?= python3
 NODE ?= node
 NOTORCH_ROOT ?= deps/notorch
+export NOTORCH_ROOT
 CFLAGS ?= -O2 -std=c11
 SOFLAGS = $(if $(filter Darwin,$(shell uname -s)),-dynamiclib,-shared)
 NT_FLAGS = $(CFLAGS) -I$(NOTORCH_ROOT) -fPIC -pthread
-.PHONY: all deps test test-snapshots test-full train reference html test-browser
+.PHONY: all deps test test-snapshots test-full train train-numpy test-parity reference html test-browser
 all: build/doe-vote build/libdoe.so
 
 deps:
@@ -19,12 +20,16 @@ build/notorch.o: $(NOTORCH_ROOT)/notorch.c $(wildcard $(NOTORCH_ROOT)/*.h) | bui
 build/doe-vote: native/experts.c build/notorch.o
 	$(CC) $(NT_FLAGS) -DDOE_CLI $^ -lm -o $@
 
-build/libdoe.so: native/experts.c build/notorch.o
-	$(CC) $(NT_FLAGS) $(SOFLAGS) $^ -lm -o $@
+build/libdoe.so: native/experts.c native/refit.c $(NOTORCH_ROOT)/gguf.c build/notorch.o
+	$(CC) $(NT_FLAGS) -D_DEFAULT_SOURCE $(SOFLAGS) $^ -lm -o $@
 
 test: all
-	$(PYTHON) test_training.py
+	$(PYTHON) -S test_native.py
 	$(NODE) test-runtime.js
+	$(NODE) test-memory.js
+
+test-parity: test
+	$(PYTHON) test_training.py
 
 test-snapshots: test
 	$(NODE) dialogue-test.js
@@ -34,11 +39,16 @@ test-snapshots: test
 test-full: test-snapshots
 	@for id in 0001 0002; do SNAPSHOT=$$id $(NODE) verify.js > build/replay-$$id.json || exit 1; done
 
+DIGEST = $(if $(SHA256),--sha256 "$(SHA256)")
+
 train: all
-	$(PYTHON) train.py "$(CORPUS)"
+	$(PYTHON) -S train.py "$(CORPUS)" $(DIGEST)
+
+train-numpy: all
+	$(PYTHON) train.py "$(CORPUS)" --numpy $(DIGEST)
 
 reference:
-	$(PYTHON) train.py "$(CORPUS)" --reference
+	$(PYTHON) train.py "$(CORPUS)" --reference $(DIGEST)
 
 html:
 	$(PYTHON) export.py

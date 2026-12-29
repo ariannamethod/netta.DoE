@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),readline=require('node:rea
 const format=require('./amwf.js'),engine=require('./engine.js');
 async function main(){
  const args=process.argv.slice(2);
- let native=false,calendar=false,zone,branch=false,trace=false,filename=null,model=path.join(__dirname,'0002.amwf'),window=24;
+ let label,native=false,calendar=false,zone,branch=false,trace=false,filename=null,model=path.join(__dirname,'0002.amwf'),window=24;
  const prompts=[];
  for(let i=0;i<args.length;i++){
   const a=args[i];
@@ -14,14 +14,15 @@ async function main(){
   else if(a==='--tz'&&args[i+1]){zone=args[++i];calendar=true}
   else if(a==='--trace')trace=true;
   else if(a==='--txt'&&args[i+1])filename=args[++i];
+  else if(a==='--label'&&args[i+1])label=args[++i];
   else if(a==='--model'&&args[i+1])model=args[++i];
   else if(a==='--window'&&args[i+1])window=Number(args[++i]);
-  else if(a==='--help'){console.log('node run.js [--model 0002.amwf] [--txt notes.txt] [--window 24] [--branch] [--trace] [--notorch] [--calendar] [--tz Asia/Jerusalem] ["question" ...]');return}
+  else if(a==='--help'){console.log('node run.js [--model 0002.amwf] [--label NAME] [--txt notes.txt] [--window 24] [--branch] [--trace] [--notorch] [--calendar] [--tz Asia/Jerusalem] ["question" ...]');return}
   else if(a.startsWith('--'))throw Error('Unknown or incomplete option '+a);
   else prompts.push(a);
  }
  const blocks=format.load(fs.readFileSync(model));
- const base=engine.core(blocks);
+ const base=engine.core(blocks,{label});
  const scoreBatch=native?require('./native-vote').scorer(blocks['votes.f32']):null;
  let clock,describe;
  async function startClock(){

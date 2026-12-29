@@ -8,7 +8,7 @@ Six directory entries start at byte 32. Each `<4sIII` entry holds a four-byte se
 |---|---|
 | VOTE | FP32 arrays in row-major order. Mean and standard deviation (24 each), read (24 × 64), bias, write and memory vote (4 × 16 each), input vote (24 × 4), vote bias (4). |
 | MERG | 768 pairs of unsigned 16-bit token IDs. Bytes are IDs 0–255. Merge i produces ID 256+i. |
-| ENDS | Exclusive cumulative token end offsets, unsigned 32-bit. Row 2i is human, row 2i+1 is Leo. The first start is zero. |
+| ENDS | Exclusive cumulative token end offsets, unsigned 32-bit. Row 2i is human, row 2i+1 is assistant. The first start is zero. |
 | WORD | Repeated records with layout `<IHH` and ASCII key. Byte offset into PAIR, number of postings, key byte length. |
 | PAIR | Zero-based dialogue pair IDs as unsigned 16-bit values. |
 | TAPE | Continuous 10-bit IDs packed least-significant bit first, no row padding. |
