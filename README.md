@@ -2,12 +2,13 @@
 
 **The model lives in the weights. This repository runs it.**
 
-**netta.DoE** is one language model. **Leo** and **Janus** are its two variants. We trained each on a different dialogue corpus, giving it its own vocabulary, index and four experts.
+**netta.DoE** is one language model. Its three dialogue variants are **Leo**, **Janus** and **DoE**. Each learns its own vocabulary, index and experts. The released reader uses four answer experts. The [eight-expert experiment](#eight-experts-and-a-third-voice) adds four during generation.
 
 | Variant | Dialogue | Pairs | Checkpoint |
 | --- | --- | ---: | --- |
 | netta.DoE · Leo | [leo_train.jsonl](https://github.com/ariannamethod/leo2/blob/main/leo_train.jsonl) | 2,753 | [0002.amwf](0002.amwf) |
 | netta.DoE · Janus | WTForacle | 7,591 | Private archive |
+| netta.DoE · DoE | DoE dialogues | 5,747 | Private archive |
 
 The voice starts in the dialogue tape. [AMWF](FORMAT.md) stores that tape and the learned weights together. The Islands reader can offer a whole reply, join two passages or bring in an outside record. The experts help rank those candidates alongside the reader’s checks for relevance.
 
@@ -50,6 +51,24 @@ We connected both voices to the same separate MemPalace with 36,194 records. Eac
 The public [Leo 0002](0002.amwf) completed **39 → 117 → 126** routes under the same three strategies. This gives readers a checkpoint they can compare with the two native fits.
 
 After both voices answered *Tirana*, the next search found records for several Albanian cities. Both picked Kukës. Following the name in the answer brought both back to Tirana. The [MemPalace experiment](MODEL_CARD.md#mempalace) used the existing provider interface. It runs outside the repository and adds no installation steps.
+
+## Eight experts and a third voice
+
+What changes when experts can intervene halfway through a phrase? We gave each voice a second group of four, trained on its own dialogue. FORK weighs continuations as the phrase grows. VOTE weighs completed plays. The [eight-expert experiment](fork/README.md) runs alongside the original Islands reader.
+
+*What is music?* Paired NoTorch Leo, seed 9, both starts from row 827.
+
+> **Four** · Music bypasses language and enters the ear whether you want it to or not.
+>
+> **Eight** · Music bypasses language and enters the chrysalis without hesitation.
+
+In the tape, music enters the body (#827), sound enters the ear (#831) and a caterpillar enters the chrysalis (#1120). The shared words *enters the* let the subject travel. Both runs played the chrysalis line. The eight-expert run chose it on attempt 25.
+
+The [third dialogue variant, DoE](MODEL_CARD.md#eight-experts), gives a different pattern of influence. Removing the FORK expert with 2.5% average gate mass changed four of twelve answers. On Leo and Janus the fourth expert changed some plays while leaving every winner in place.
+
+Train a local eight-expert checkpoint from the public Leo 0002 using [these commands](fork/README.md#grow-a-voice-from-a-local-checkpoint). It keeps the historical VOTE. On seed 9 it picks the chrysalis both ways. Try seed 12 and *What is silence?* for a reply that only the eight-expert run played.
+
+The [MemPalace replay](MODEL_CARD.md#one-record-before-growth) follows a fact into the same process. A lighthouse can borrow another lighthouse’s interval. The trace now shows when the right sentence was already among the plays.
 
 ## Two lighthouses
 

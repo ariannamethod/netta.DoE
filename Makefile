@@ -57,3 +57,17 @@ html:
 
 test-browser: html
 	$(PYTHON) browser-test.py
+
+# Optional paired 64-play experiment. Only leo-source downloads a file.
+.PHONY: leo-source fork-worker fork-test
+leo-source: | build
+	$(PYTHON) -S fork/build.py --fetch
+
+fork-worker: all leo-source
+	$(PYTHON) -S fork/build.py build/fork-worker --native build/libdoe.so
+
+fork-test: fork-worker
+	@set -e; dir=$$(mktemp -d build/fork-test.XXXXXX); trap 'rm -rf "$$dir"' EXIT; \
+	$(PYTHON) -S fork/train.py 0002.amwf "$$dir/public-8.amwf"; \
+	DOE_NATIVE=build/libdoe.so $(NODE) fork/test.cjs "$$dir/public-8.amwf" 0002.amwf; \
+	$(NODE) fork/beacon.cjs build/fork-worker "$$dir/public-8.amwf" 1

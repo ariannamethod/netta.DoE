@@ -2,6 +2,16 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 006 · Four votes during growth, four on the reply
+
+- Added the [paired 64-play worker](fork/README.md) and the [AMWF v2 envelope](FORMAT.md#experimental-amwf-v2). The payload preserves v1 byte for byte. Four NoTorch FORK experts add 1,828 learned scalars and bring the total to 3,656. The Node Islands CLI explicitly uses the inner four. Browser and memory files remain v1.
+- Pinned Leo2 at [49b75c7](https://github.com/ariannamethod/leo2/blob/49b75c7ec781a2d61eea8053f31ce7c94841c661/leo.c). The trainer separates transition support from labels, fits 24 features per exit and writes a receipt. Replacing empirical context-order scaling with order minus three reduced the largest live Leo gate share from 92.6% to 79.7%. The [three-way audit](fork/check_forks.py) reproduced all nine scores, including the Leo block trailing frequency on DoE.
+- On [12 prompts](fork/questions.txt) per voice the paired eight-expert arm changed 5 Leo, 4 Janus and 6 DoE answers. Ten winners were missing from their four-expert pools. Portable and native FORK agreed on 72 winners and 4,606 plays. [Masking one expert at a time](fork/ablate.cjs) kept all four-expert controls fixed. At 2.5% average gate share, the fourth DoE expert changed four winners. The [model card](MODEL_CARD.md#who-changed-the-reply) reports every mask.
+- The historical public 0002 trained the same FORK bytes as paired Leo. The historical VOTE produced three changed replies with two outside winners. [The README](README.md#eight-experts-and-a-third-voice) follows the music reply through the three dialogue rows that contain its phrases.
+- Replayed 1,668 three-turn conversations against the separate 36,194-record MemPalace. The prior 1,112 traces were identical. DoE completed 32, 84, 84 and 117 of 139 routes. This run measured Islands with the inner VOTE. For growth we used seven retrieved records and swapped two lighthouse intervals. The [replay](fork/beacon.cjs) uses public text fixtures and no database dependency.
+- A focused record put the correct sentence in the pool on all 96 eight-expert trials. Leo selected it on 32, Janus and DoE on zero each. Refunding the copy price after generation recovered 16 Janus answers, all on the swapped interval. [Traces](fork/trace.cjs) separate where a play started, where an exact record was spoken and what won.
+- Ran `make fork-test` including local training from 0002, damage checks, native and portable replay, a masked worker, inner CLI parity, the seven-record fixture at seed zero, the swapped intervals and detachment. Also ran `make test-parity test-full` and `make test-browser`. Code and measurements ship here. The experimental weights and private dialogue files stay in the archive.
+
 ## 2026-12-29 · 005 · One model, two variants and the origin of each reply
 
 - Named **netta.DoE · Leo** and **netta.DoE · Janus** in the [README](README.md) and [joint model card](MODEL_CARD.md#leo-and-janus). [AMWF](FORMAT.md) carries the tape and trained weights. The variant label belongs to the reader.

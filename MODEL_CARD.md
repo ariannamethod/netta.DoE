@@ -1,10 +1,10 @@
 # netta.DoE · Model card
 
-**netta.DoE is one language model. Leo and Janus are two variants trained on different dialogues.**
+**netta.DoE is one language model. Leo, Janus and DoE are variants trained on different dialogues.**
 
 The corpus supplies the words and the turns of a conversation. Four learned experts help choose between possible replies. Each AMWF checkpoint holds both the dialogue tape and the experts. Islands is the runtime that reads the file, builds candidates for each turn and connects outside sources.
 
-[Run the model](README.md#speak) · [Two voices](#leo-and-janus) · [MemPalace](#mempalace) · [AMWF v1](FORMAT.md) · [Training code](train.py) · [Runtime history](NETTADOELOG.md)
+[Run the model](README.md#speak) · [Leo and Janus](#leo-and-janus) · [Eight experts](#eight-experts) · [MemPalace](#mempalace) · [AMWF v1](FORMAT.md) · [Training code](train.py) · [Runtime history](NETTADOELOG.md)
 
 ## Leo and Janus
 
@@ -59,6 +59,64 @@ We also asked both VOTE blocks to choose from the same pool for each question. T
 | Equalize the length feature within each question | 46 / 47 | 13 / 47 | 12 / 47 |
 
 All 53 Leo replies began with a capital letter. All 58 Janus replies began in lowercase. The last run kept the original text and changed only feature 10, replacing `log(1 + word count) / 6` with the mean for that question. Janus's choices were particularly sensitive to this one value.
+
+## Eight experts
+
+The [experimental runtime](fork/README.md) learns four FORK experts on each variant’s own tape and keeps that variant’s four VOTE experts. The eight experts have 3,656 trained FP32 parameters. Each [v2 file](FORMAT.md#experimental-amwf-v2) adds 7,584 bytes to its complete v1. The table uses the paired NoTorch fits. DoE is the third dialogue corpus. All three experimental files remain private. The public Leo 0002 can grow its own FORK locally.
+
+| Voice | Dialogue pairs | v2 bytes | Training panels | Correct four-way choices |
+| --- | ---: | ---: | ---: | ---: |
+| Leo | 2,753 | 595,679 | 8,322 | 2,364 / 4,628 |
+| Janus | 7,591 | 1,357,920 | 16,000 | 11,123 / 19,772 |
+| DoE | 5,747 | 2,719,391 | 16,000 | 10,986 / 17,867 |
+
+The [split](fork/panels.py) separates rows for support counts, training labels and evaluation labels. Byte merges use the whole eligible dialogue. Leo2 excludes 136 Leo rows under its existing dialogue rule. For Leo, 8,303 of 8,322 training panels use one preceding unit. For a closer look at real choices we [scored every supported continuation](fork/check_forks.py) after two or three units on evaluation rows wherever the target was among at least two exits. A tie for first shares a point. Frequency ranks by support count.
+
+| Tape | Positions | Frequency | Leo FORK | Janus FORK | DoE FORK |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Leo | 282 | 48.2% | 64.5% | 62.8% | 63.5% |
+| Janus | 3,171 | 49.1% | 52.6% | 56.7% | 56.3% |
+| DoE | 12,948 | 48.8% | 46.5% | 54.0% | 55.8% |
+
+These are development results. We used them when choosing how to scale context order. Initially a rare Leo context was almost 40 standard deviations from the mean. One FORK expert received 92.6% of the gate on average, and DoE led on all three tapes. We changed this input to order minus three and refit. Each tape then scored highest with its own FORK.
+
+### Who changed the reply?
+
+We ran [twelve questions](fork/questions.txt) per voice, fresh history, seeds 7 through 18, 64 plays per question. Both arms grow phrases with Leo2 and apply the same answer VOTE. Only the eight-expert arm applies FORK during generation. An outside winner was absent from every recorded four-expert play for the same question. The [omission test](fork/ablate.cjs) then drops each FORK expert separately and replays all draws with the surviving gate mass renormalized. The last column counts changes from the full eight, in FORK order 1 through 4.
+
+| Voice | Changed from four | Outside winners | Mean gate shares (%) | Changed after omission |
+| --- | ---: | ---: | --- | --- |
+| Leo | 5 / 12 | 3 | 5.5 · 12.1 · 79.7 · 2.8 | 2 · 1 · 4 · 0 |
+| Janus | 4 / 12 | 3 | 17.4 · 6.1 · 75.0 · 1.4 | 3 · 0 · 2 · 0 |
+| DoE | 6 / 12 | 4 | 15.9 · 48.4 · 33.2 · 2.5 | 6 · 5 · 5 · 4 |
+
+Each gate mean is weighted by the number of scored exits. Expert numbers are local to each fit. DoE’s fourth expert changed the sequence of attempts on nine questions and the winners on music, silence, love and beauty. The paired four-expert controls stayed identical under all twelve masks. Portable C and NoTorch matched on 72 winners and 4,606 recorded plays in the unmasked pairs.
+
+The public 0002 retained its historical VOTE and learned the same FORK bytes as paired Leo. Its eight-expert arm changed three answers, two outside the original plays. For *What is silence?* at seed 12 the new winner was absent from the four-expert run.
+
+> Silence can be heavier than any sound — the silence after a question nobody will answer, the silence between two people who have run out of words.
+
+### One record before growth
+
+We reopened the separate MemPalace collection described [below](#mempalace) and ran all four search strategies through the inner VOTE of each v2 file. The first 1,112 traces matched the original Leo and Janus replay exactly. The DoE corpus brought the total to 1,668 three-turn conversations.
+
+| Full routes out of 139 | Topic | Metadata link | Name in answer | Name as subject |
+| --- | ---: | ---: | ---: | ---: |
+| Leo | 40 | 114 | 114 | 124 |
+| Janus | 40 | 113 | 113 | 123 |
+| DoE | 32 | 84 | 84 | 117 |
+
+Next we gave the generator seven records returned by a lexical search for *Nerava lighthouse flashes*. The [replay](fork/beacon.cjs) reconstructs those exact records in retrieval order from two public text files. The question was *How often does the Nerava lighthouse flash?* Seeds 0 through 15 repeat this single question. We exchanged the 39 and 12 second intervals of Nerava and Luro, leaving every other character and record position fixed.
+
+| Eight experts, exact Nerava sentence | All seven, 39 s | Focus, 39 s | Focus, 12 s | Focus plus quote credit, 39 s | Focus plus quote credit, 12 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Leo | 0 / 16 | 16 / 16 | 16 / 16 | 16 / 16 | 16 / 16 |
+| Janus | 0 / 16 | 0 / 16 | 0 / 16 | 0 / 16 | 16 / 16 |
+| DoE | 0 / 16 | 0 / 16 | 0 / 16 | 0 / 16 | 0 / 16 |
+
+With all seven records Leo consistently gave Nerava the 12 seconds of Luro. Under focus, Islands selected the Nerava interval record before growth. Every voice then produced the correct sentence among its plays on all 32 runs. At seed zero DoE played the 39-second sentence on attempt 6 and chose *The Nerava lighthouse flashes once every five years.* on attempt 27. Both paths began on the retrieved row.
+
+The last two columns repay the exact selected record’s copy penalty after the last play. The entire candidate sequence stays fixed. Janus recovered the 12-second sentence and still lost the 39-second one. After detachment, none of the 96 four- and eight-expert winners mentioned Nerava. Each run builds a temporary tape and leaves the file unchanged.
 
 ## MemPalace
 
