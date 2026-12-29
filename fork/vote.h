@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Native NoTorch for the measurement. Portable C replay mirrors its FP32 forward pass.
-static int fork_enable, omitted = -1;
+static int fork_enable;
+static unsigned active_fork = 15;
 static float bank[1876];
 static const char *quote_text;
 static int fork_quote(const char *text) {
@@ -17,7 +18,17 @@ static void fork_setup(const char *line,size_t turn){
         if (!file) die("missing FORK weights");
         if (mask && *mask) {
             if (mask[0]<'1' || mask[0]>'4' || mask[1]) die("invalid FORK omission");
-            omitted=mask[0]-'1';
+            active_fork ^= 1u << (mask[0]-'1');
+        }
+        const char *active=getenv("FORK_ACTIVE");
+        if (active && *active) {
+            if (mask && *mask) die("conflicting FORK masks");
+            active_fork=0;
+            for (const char *s=active; *s; s++) {
+                if (*s<'1' || *s>'4' || (s!=active && *s<=s[-1])) die("invalid FORK roster");
+                active_fork |= 1u << (*s-'1');
+            }
+            fprintf(stderr,"roster %s\n",active);
         }
         const char *cite=getenv("FORK_QUOTE");
         if (cite && *cite) {
@@ -60,12 +71,12 @@ static size_t fork_pick(const double *m,size_t k,double r){
     for(size_t i=0;i<k;i++)if((r-=m[i])<=0)return i;
     return k-1;
 }
-// Drop one proposal, preserving the relative gate mass of all survivors.
+// Retain the selected proposals and their relative gate mass.
 // Keep gate telemetry before masking so it can be compared to actual influence.
-static float without_expert(const float *v, int skip) {
+static float roster_score(const float *v, unsigned mask) {
     double total=0, weighted=0;
     for (int e=0;e<4;e++) {
-        if (e==skip) continue;
+        if (!(mask & (1u<<e))) continue;
         total+=v[1+e];
         weighted+=(double)v[1+e]*v[5+e];
     }
@@ -85,7 +96,7 @@ static double fork_change(const uint32_t *em,size_t n,int level,size_t k,double 
     size_t old=fork_pick(mass,k,total*draw);
     double mean=0,next=0;
     for(size_t i=0;i<k;i++){
-        if (omitted>=0) result[9*i]=without_expert(result+9*i,omitted);
+        if (active_fork!=15) result[9*i]=roster_score(result+9*i,active_fork);
         mean+=result[9*i]/(double)k;
         for(int e=0;e<4;e++)gates_used[e]+=result[i*9+1+e];
     }

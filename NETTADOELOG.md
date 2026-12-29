@@ -2,6 +2,15 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 007 · Eight experts, zero stored dialogues
+
+- [Exported AMWS](FORMAT.md#experimental-amws-v1) from all three native v2 files. Each export is 15,056 bytes. A directory with zero AMWF files reproduced 1,536/1,536 native Leo plays from a streamed dialogue. Changing panels on that dialogue changed three of twelve eight-expert winners across voices. The [README](README.md#what-is-beauty-when-the-file-contains-no-words) quotes all three answers to the last question.
+- Trained 32 temporary coefficients through [NoTorch](fork/learn.py). The focused seven-record lighthouse test moved from 32 to 96 exact selections in 96 trials, including swapped values. Direct exact selection tied the fitted result. Plays, FORK decisions and source checkpoints stayed fixed.
+- Sent 417 MemPalace records over stdin. Splitting three-sentence city records exposed timezone answers. An early selector promoted another city's timezone for Minsk. The [regression](fork/test-stream.cjs) prevents promoting verbatim answers from a different record. The [experiment notes](fork/EXPERIMENTS.md#mempalace) retain the failing example and the simple control.
+- Tested [separate external dialogue and fact streams](fork/route.cjs). Routing retained 12/12 conversation winners for every voice and 371, 372 and 371 exact atlas sentences. Mixing all records into one island gave 280, 275 and 283.
+- Measured all 15 FORK masks on 282, 3,171 and 12,948 eligible positions. Equal weight per voice favored keeping all eight active. Ran four nested draws at each smaller budget and nine matched-count refits. Halving Leo reduced changed replies from 36.1% to 13.2%. [The model card](MODEL_CARD.md#experts-without-a-stored-dialogue) links the comparisons.
+- Ran `make fork-test`, `make test-parity test-full`, `make test-browser`, the [roster comparison](fork/roster.py) and [size controls](fork/size.py). Checked payload corruption, no source, contradictory streams, fold isolation, active versus omitted IDs, routing seeds and temporary file removal. The archive retains the experimental weights and private source tapes.
+
 ## 2026-12-29 · 006 · Four votes during growth, four on the reply
 
 - Added the [paired 64-play worker](fork/README.md) and the [AMWF v2 envelope](FORMAT.md#experimental-amwf-v2). The payload preserves v1 byte for byte. Four NoTorch FORK experts add 1,828 learned scalars and bring the total to 3,656. The Node Islands CLI explicitly uses the inner four. Browser and memory files remain v1.
