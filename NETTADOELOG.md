@@ -2,6 +2,11 @@
 
 Record each change here, newest first. Include the affected path, the check that exercises it, and the observed result. The [model card](MODEL_CARD.md) tracks the checkpoints and the [README](README.md) describes the runtime.
 
+## 2026-12-29 · 002 · Two lighthouses
+
+- Added a verbatim excerpt and two complete turns from `0002.amwf` to the [README](README.md#two-lighthouses). The [four fictional records](examples/Nerava.txt) put Luro first so that the follow-up has a competing match.
+- Replayed the three README commands with NoTorch and the portable JS scorer. The branch joins Nerava record 4 to Leo #1663 at “lighthouse is”. The follow-up carries `nerava` and returns 39 seconds from record 3. In a fresh session the same question returns 12 seconds from record 1. Both backends agreed on the text and sources.
+
 ## 2026-12-29 · 001 · AMWF reader, NoTorch training and AML time
 
 ### Runtime

@@ -6,11 +6,40 @@ A single AMWF file carries a dialogue, the byte vocabulary that gives it a voice
 
 [Model card](MODEL_CARD.md) · [Binary format](FORMAT.md) · [Engineering log](NETTADOELOG.md) · [Arianna Method Manifesto](ARIANNA_METHOD_MANIFESTO.md)
 
-## One question, two sources
+## Two lighthouses
 
-Ask what the fictional station Virello measured during an earthquake. The model can reach the passage in Leo about tectonic plates. The measurement lives in [Fieldnotes.txt](Fieldnotes.txt). Attach that file and the answer brings the explanation and the reading together. Ask how long its battery lasts. Then ask “What else?” and follow the same station to its location.
+With no external source attached, checkpoint `0002.amwf` draws on Leo #1663. Here’s an excerpt.
 
-Change the magnitude in the notebook and reconnect it. The reading changes immediately. Both checkpoints keep their original bytes.
+> **Human** · What is a lighthouse?
+>
+> **0002** · The lighthouse never knows which ships it saved. It never sees the sailors' faces. It just burns. Night after night. Storm after storm.
+
+Now give the same checkpoint [four fictional field notes](examples/Nerava.txt). Luro flashes every 12 seconds. Nerava flashes every 39. Here are two complete turns with `--branch` enabled.
+
+> **Human** · What is the Nerava lighthouse?
+>
+> **0002** · The Nerava lighthouse is love at a distance!
+>
+> **Human** · How often does it flash?
+>
+> **0002** · The Nerava lighthouse flashes once every 39 seconds.
+
+The first reply starts in the note about Nerava’s wind turbine and finishes in Leo #1663. The second question names neither lighthouse. The runtime carries `nerava` from the previous turn and reads the interval from note 3. Ask that question alone in a fresh session with the same notes and the answer switches to Luro.
+
+<details>
+<summary>Replay the conversation with NoTorch</summary>
+
+After [building the runtime](#build-and-check) and [placing the checkpoint](#speak), run these commands from the repository root. Add `--trace` to see the source fragments and the topic carried into the next question.
+
+```sh
+node run.js --notorch --model 0002.amwf "What is a lighthouse?"
+node run.js --notorch --model 0002.amwf --branch --txt examples/Nerava.txt \
+  "What is the Nerava lighthouse?" "How often does it flash?"
+node run.js --notorch --model 0002.amwf --branch --txt examples/Nerava.txt \
+  "How often does it flash?"
+```
+
+</details>
 
 ## Where the architecture lives
 
@@ -52,6 +81,8 @@ node run.js --notorch --tz Asia/Jerusalem --txt Fieldnotes.txt \
 
 node run.js --notorch --calendar
 ```
+
+In the Virello example, Leo supplies the explanation of an earthquake and [Fieldnotes.txt](Fieldnotes.txt) supplies the measurement. Edit the magnitude in the file and reconnect it to hear the new reading.
 
 With `--notorch`, one local process evaluates the whole batch of candidates for a turn. Plain `node run.js` uses the portable JavaScript scorer shared by the offline HTML reader. The native command currently expects a little-endian host.
 
