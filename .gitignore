@@ -1,5 +1,6 @@
 /build/
 *.amwf
+*.amws
 !/0002.amwf
 *.f32
 *.idx

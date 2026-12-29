@@ -2,6 +2,8 @@
 
 Four experts influence the next move as a phrase grows. Four evaluate an eligible answer once it has an ending. They use separate NoTorch fits. [Hear the voices and compare their choices](../MODEL_CARD.md#eight-experts).
 
+[Run the experts with an external stream](EXPERIMENTS.md) to export an AMWS file, pipe in a fresh dialogue or atlas and fit a temporary selector. The same guide covers active expert IDs, five-fold roster comparisons and matched-size refits.
+
 ## Grow a voice from a local checkpoint
 
 From the repository root, use Node.js 22+, Python 3, a C11 compiler and a little-endian host. The public Leo checkpoint supplies the dialogue and the original four answer experts.

@@ -41,7 +41,7 @@ def audit(worker, folder, checkpoint):
     return spans, features
 
 
-def scores(bank, features):
+def scores(bank, features, *, details=False):
     weights = struct.unpack('<1876f', bank)
     params = nt.PARAMS(*weights[48:])
     result = []
@@ -53,7 +53,7 @@ def scores(bank, features):
         out = (nt.F*(9*n))()
         if nt.lib.doe_score(params, x, n, out):
             raise ValueError('NoTorch FORK')
-        result.extend(out[::9])
+        result.extend(out[:] if details else out[::9])
     return result
 
 

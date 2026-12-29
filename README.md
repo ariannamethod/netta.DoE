@@ -12,6 +12,8 @@
 
 The voice starts in the dialogue tape. [AMWF](FORMAT.md) stores that tape and the learned weights together. The Islands reader can offer a whole reply, join two passages or bring in an outside record. The experts help rank those candidates alongside the reader’s checks for relevance.
 
+A second experimental format asks what travels with the experts when the dialogue goes away. [AMWS](fork/EXPERIMENTS.md) holds eight experts in **15,056 bytes**. Supply a text file or pipe in records at startup. Change the source to give the same panel a different world of words.
+
 [Model card](MODEL_CARD.md) · [Binary format](FORMAT.md) · [Engineering log](NETTADOELOG.md) · [Arianna Method Manifesto](ARIANNA_METHOD_MANIFESTO.md)
 
 ## First conversation
@@ -69,6 +71,27 @@ The [third dialogue variant, DoE](MODEL_CARD.md#eight-experts), gives a differen
 Train a local eight-expert checkpoint from the public Leo 0002 using [these commands](fork/README.md#grow-a-voice-from-a-local-checkpoint). It keeps the historical VOTE. On seed 9 it picks the chrysalis both ways. Try seed 12 and *What is silence?* for a reply that only the eight-expert run played.
 
 The [MemPalace replay](MODEL_CARD.md#one-record-before-growth) follows a fact into the same process. A lighthouse can borrow another lighthouse’s interval. The trace now shows when the right sentence was already among the plays.
+
+## What is beauty when the file contains no words?
+
+We removed the dialogue and vocabulary from each checkpoint, then piped the same 2,753 Leo dialogues into three sets of experts. Here is what they grew at seed 18 for *What is beauty?*
+
+> **Leo** · Beauty is subjective, but many people are moved by the same things — a child's laughter, music that matches an unspoken feeling, the moment of understanding after confusion.
+
+> **Janus** · This is why symmetry is beautiful: it satisfies the whole arrangement.
+
+> **DoE** · Beauty is subjectivity is suspect.
+
+With only a geography atlas available, Leo answered “Muscat is a city in Oman.” Combining the dialogue with the atlas gave “Beauty in sentences is like beauty in sunsets — impossible to pin down.”
+
+The [two-stream experiment](fork/EXPERIMENTS.md#two-external-streams) runs on two external inputs. It restored all 12 original conversation winners per voice while keeping every answer from the separate 417-question MemPalace atlas run. The [model card](MODEL_CARD.md#experts-without-a-stored-dialogue) gives the exact counts, selector controls and failure cases.
+
+After [building an eight-expert checkpoint](fork/README.md#grow-a-voice-from-a-local-checkpoint), try replacing its words with the four lighthouse records.
+
+```sh
+node fork/stream.cjs build/public-8.amwf build/Leo.amws
+node fork/eight.cjs --binary build/fork-worker --text examples/Nerava.txt --learn build/Leo.amws "How often does the Nerava lighthouse flash?"
+```
 
 ## Two lighthouses
 

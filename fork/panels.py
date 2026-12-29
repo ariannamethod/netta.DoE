@@ -7,7 +7,7 @@ import re
 import subprocess
 
 
-def parts(rows):
+def components(rows):
     # Joining on either side also catches A -> B, C -> B, C -> D chains.
     seen = {}
     parent = list(range(len(rows)))
@@ -25,12 +25,15 @@ def parts(rows):
             j, k = find(seen.setdefault(key, i)), find(i)
             parent[max(j, k)] = min(j, k)
 
-    def roll(i):
-        question = rows[find(i)]['messages'][0]['content']
+    return [rows[find(i)]['messages'][0]['content'] for i in range(len(rows))]
+
+
+def parts(rows):
+    def roll(question):
         val = int(hashlib.sha256(('fork-v1/'+question).encode()).hexdigest()[:8], 16) % 20
         return 0 if val < 11 else (1 if val < 17 else 2)
 
-    return bytes(map(roll, range(len(rows))))
+    return bytes(map(roll, components(rows)))
 
 
 def panels(src, exe, dst):

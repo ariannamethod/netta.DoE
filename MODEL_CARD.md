@@ -6,6 +6,28 @@ The corpus supplies the words and the turns of a conversation. Four learned expe
 
 [Run the model](README.md#speak) · [Leo and Janus](#leo-and-janus) · [Eight experts](#eight-experts) · [MemPalace](#mempalace) · [AMWF v1](FORMAT.md) · [Training code](train.py) · [Runtime history](NETTADOELOG.md)
 
+## Experts without a stored dialogue
+
+The experimental [AMWS export](FORMAT.md#experimental-amws-v1) holds two learned FP32 blocks, 3,656 parameters and 96 normalization values in 15,056 bytes. A supplied finite stream gives Leo2 the material to grow speech. The optional NoTorch fit builds 32 temporary parameters from contrasts within that stream. It selects among recorded attempts and leaves the file untouched. The [full protocol](fork/EXPERIMENTS.md) covers export, training, input limits, seeds and controls.
+
+We sent the native Leo dialogue to three panels. Leo repeated all 1,536 plays from its AMWF run. Using different experts on those same words changed the answer across panels for 3 of 12 questions. [Read the three answers about beauty](README.md#what-is-beauty-when-the-file-contains-no-words).
+
+| Eight experts | Leo | Janus | DoE |
+| --- | ---: | ---: | ---: |
+| Exact fact sentences, merged dialogue and atlas | 280/417 | 275/417 | 283/417 |
+| Exact fact sentences, choose the source before growth | 371/417 | 372/417 | 371/417 |
+| Original dialogue winners retained by routing | 12/12 | 12/12 | 12/12 |
+
+The atlas held 417 records retrieved by ID from the local MemPalace. Its short titles combined an entity with a field. The 417 fact prompts named both. The 12 conversation prompts had fewer than two matching keys in any fact title. The [router](fork/route.cjs) uses that distinction, so implicit references still need a separate history policy. These questions start fresh.
+
+In the focused lighthouse test, fitting on the seven source records raised exact selections from 32/96 to 96/96. Picking the exact reference whenever available reached the same score. In a separate keyed atlas test, an early fitted selector replaced an answer about Minsk with a timezone from another city. The current selector excludes verbatim rivals when challenging a free answer. [The control](fork/test-stream.cjs) checks this case.
+
+### How many experts get a vote?
+
+At their strongest measured sizes, Leo used five active experts, Janus seven and DoE eight. At equal weight per voice, all eight reached 59.03% next-move accuracy. Choosing individual masks on the other folds reached 58.86%. The default remains eight. [The mask table](fork/EXPERIMENTS.md#number-of-experts) includes every size and the five-fold selection method.
+
+With 2,753 pairs per fit, activating FORK changed the winner on 13/36 Leo, 27/144 Janus and 66/144 DoE prompt and seed pairs. The [size controls](fork/EXPERIMENTS.md#does-a-smaller-dialogue-make-experts-more-influential) also hold the experts fixed while varying dialogue counts and UTF-8 budgets.
+
 ## Leo and Janus
 
 The two native fits use the same [NoTorch trainer](train.py), two stages of 14 epochs, Adam, 24 input features and four experts of width 16. Each run learns its own byte merges, feature statistics and VOTE parameters. Each file carries its own question index and dialogue. Both have 1,828 trainable FP32 scalars.

@@ -58,7 +58,12 @@ try {
     run(label+'/all',rows);
     const focused=run(label+'/focus',rows,'--focus');
     const credit=run(label+'/credit',rows,'--focus','--quote-credit');
+    const learned=run(label+'/learn',rows,'--focus','--learn');
     for (let i=0;i<focused.length;i++) {
+      assert.deepEqual(learned[i].plays,focused[i].plays);
+      assert.deepEqual(learned[i].fork,focused[i].fork);
+      assert.equal(learned[i].freeReply,focused[i].reply);
+      assert.equal(learned[i].reply,rows[0].text);
       assert.deepEqual(credit[i].plays,focused[i].plays);
       assert.deepEqual(credit[i].fork,focused[i].fork);
       if (!credit[i].restored) assert.equal(credit[i].reply,focused[i].reply);

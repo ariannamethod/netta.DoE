@@ -330,6 +330,6 @@ function session(base,{window=24,clock=null,scoreBatch=null}={}){
 }
 // AMWF v1 has no variant field. Use the file stem as a display label for imports.
 const fileLabel=name=>name.replace(/\.amwf$/i,'').trim()||'AMWF';
-return {core,textProvider,session,features,keys,canon,terms,fileLabel};
+return {core,textProvider,session,features,keys,canon,terms,fileLabel,parliament};
 })();
 if(typeof module!=='undefined')module.exports=LeoIslands;

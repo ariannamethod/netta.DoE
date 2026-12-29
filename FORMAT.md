@@ -34,3 +34,22 @@ The [eight-expert reader](fork/codec.cjs) wraps one complete v1 file. The origin
 | 80 + N | 7,504 | FORK |
 
 FORK contains 24 FP32 centers, 24 positive FP32 scales and 1,828 FP32 trainable scalars in VOTE order. All values must be finite. [Continuation features](fork/fork.h) have a different meaning from answer features. The two blocks have independent normalization and parameter values. Total overhead is 7,584 bytes. The Node CLI can use the inner file for Islands. [The paired worker](fork/README.md) activates both networks.
+
+## Experimental AMWS v1
+
+[AMWS](fork/stream.cjs) carries the numerical part of an eight-expert checkpoint. Each integer and FP32 scalar uses little-endian byte order.
+
+| Offset | Bytes | Field |
+| ---: | ---: | --- |
+| 0 | 4 | ASCII AMWS |
+| 4 | 2 | Version 1 |
+| 6 | 2 | Expert count 8 |
+| 8 | 4 | File length 15,056 |
+| 12 | 4 | Block length 7,504 |
+| 16 | 32 | SHA-256 over bytes 48 through 15,055 |
+| 48 | 7,504 | Original VOTE block |
+| 7,552 | 7,504 | Original FORK block |
+
+Each block contains its 24 centers, 24 positive scales and 1,828 learned parameters. The reader checks every scalar for finiteness and enforces the exact length. The two blocks account for 3,656 learned parameters and 96 normalization values. There is no dialogue, vocabulary, merge list, index or voice name in the file. The file size describes storage. The worker also needs memory for input, learned units, transitions and plays.
+
+The [stream experiment](fork/EXPERIMENTS.md) rebuilds the tape from caller-supplied records. The optional 32 temporary coefficients live for one invocation. The AMWF checkpoint, AMWS export and source stay intact.

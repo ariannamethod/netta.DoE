@@ -41,8 +41,10 @@ function trace(rows, log, count, records) {
         (row.reply && !row.plays.some(p=>p.text===row.reply))) throw Error('Incomplete trace');
     if (!records.length) continue;
     row.evidence=[];
+    const first=new Map();
+    for(const p of row.plays)if(!first.has(p.text))first.set(p.text,p);
     for (const {id,text} of records) {
-      const play=row.plays.find(p=>p.text===text);
+      const play=first.get(text);
       if (play) row.evidence.push({id,attempt:play.attempt,text:play.text});
     }
     row.exactRecords=row.evidence.filter(e=>e.text===row.reply).map(e=>e.id);
