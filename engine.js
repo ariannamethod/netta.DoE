@@ -131,7 +131,7 @@ function textProvider(text,name='TXT'){
 const split=s=>s.match(/.+?(?:[.!?]+["”']?(?=\s|$)|$)/g)?.map(t=>t.trim()).filter(Boolean)||[s];
 const canon=s=>(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).join(' ');
 const questionWords=new Set('what why when where how tell which can please could who is are do does would did give show will if was describe at on i any have in and what about а как где когда какой какая какое какие сколько что кто у по ли на он она оно этом там вы про мне расскажи это для ты'.split(' '));
-function cues(s){return keys(s).filter(k=>!questionWords.has(k))}
+function cues(s,limit){return keys(s,limit).filter(k=>!questionWords.has(k))}
 const isMore=q=>/^(?:(?:please |and )?(?:more|tell me more|continue|go on|what else|say more|and then|дальше|ещё|еще|продолжай|расскажи ещё|что ещё))$/i.test(canon(q));
 function queryPlan(q,history,base){
  const fresh=cues(q),last=history.at(-1),more=isMore(q);
@@ -254,7 +254,8 @@ function session(base,{window=24,clock=null,scoreBatch=null}={}){
   if(ticket!==epoch)throw Error('Источник или контекст изменился. Повтори запрос.');
   const island=native.concat(outside),freq=new Map();
   for(const d of island){
-   d.keys=cues(d.title||d.text);
+   // The query is bounded. Match all indexed terms in a bounded source record.
+   d.keys=d.origin==='source'?cues(d.text,Infinity):cues(d.title||d.text);
    d.hits=ts.filter(t=>d.keys.includes(t));
    for(const k of d.hits)freq.set(k,(freq.get(k)||0)+1);
   }
