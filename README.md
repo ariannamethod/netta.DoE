@@ -38,6 +38,8 @@ We connected both voices to the same separate MemPalace with 36,194 records. Eac
 | Add the city from the selected record's metadata | 114 / 139 | 113 / 139 |
 | Take a name from the answer text and prefer records beginning with it | **124 / 139** | **123 / 139** |
 
+The public [Leo 0002](0002.amwf) completed **39 → 117 → 126** routes under the same three strategies. This gives readers a checkpoint they can compare with the two native fits.
+
 After both voices answered *Tirana*, the next search found records for several Albanian cities. Both picked Kukës. Following the name in the answer brought both back to Tirana. The [MemPalace experiment](MODEL_CARD.md#mempalace) used the existing provider interface. It runs outside the repository and adds no installation steps.
 
 ## Two lighthouses

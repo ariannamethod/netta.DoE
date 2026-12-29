@@ -101,6 +101,8 @@ Only the country in the first question changed. The target records described the
 | Name from text + subject filter | Leo | 125 | 126 | 129 | **124** |
 | Name from text + subject filter | Janus | 124 | 125 | 132 | **123** |
 
+We also ran the public [Leo 0002](0002.amwf) through the same collection. It completed 39 routes with topic carry, 117 with the metadata link, 117 with the name from text and **126 with the subject filter**. The first and third turns stayed at 130 and 132 correct records across all four runs. The city count went from 39 to 117, 117 and 126. This checkpoint kept all 117 routes completed with the metadata link and gained nine.
+
 **Topic carry** sends the runtime's query tokens directly. **Metadata link** adds the city from the previous selected capital record's link field on a follow-up. **Name from text** strips metadata from the results. After selecting a complete record, the adapter skips its first word and looks for a single distinct capitalized word absent from the question. If it finds one, it appends that name to the next search when the runtime carries the topic.
 
 **Subject filter** takes the same set of up to eight results and keeps those whose first word matches the extracted name. If none match, all results stay eligible. This uses the collection's city-first wording. For Albania the search already found Tirana, but both voices chose Kukës. The subject filter retained Tirana. Both cities share a timezone, which is why the record ID matters.
