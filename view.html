@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Острова · Arianna Method</title>
+<style>
+:root{--ink:#1c353a;--sea:#11625f;--muted:#5c6f71;--edge:#d4dfda;--glow:#fbfaf6;--accent:#ffb87b;color:var(--ink);background:#f3f3ed;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main{max-width:1120px;padding:0 27px;margin:0 auto 30px}button,textarea,select{font:inherit;color:inherit}
+button,select{background:white;border:1px solid #c4d2cd;padding:9px 13px;border-radius:10px;font-size:14px;line-height:1.4;cursor:pointer}button:hover,select:hover{border-color:var(--sea);background:#edf7f3}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d38442;outline-offset:2px}
+::selection{background:#f8c494;color:#172a2f}header,.row,.bar,.top,.chips,.right,.tools{display:flex;align-items:center;gap:10px}header,.row,.bar,.top{justify-content:space-between}header{height:69px}.mark{font:600 17px Georgia,serif;letter-spacing:-.4px}.mark svg{display:block}.eyebrow{font:11px/1.5 'SFMono-Regular',Consolas,monospace;text-transform:uppercase;letter-spacing:.12em}.quiet,small{font-size:13px;color:var(--muted)}.status{display:flex;align-items:center;gap:8px}.status:before{content:'';width:8px;height:8px;border-radius:50%;background:#158478}
+.hero{background:#112f3a;color:#fff9ea;position:relative;isolation:isolate;overflow:hidden;padding:25px 30px;border-radius:20px;margin-bottom:20px}
+.hero svg{position:absolute;right:0;top:0;height:100%;width:68%;z-index:-1}.hero .eyebrow{color:var(--accent)}h1{font:normal 53px/.98 Georgia,serif;letter-spacing:-2px;margin:7px 0 10px}.hero p{margin:0;color:#d5e7e1;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:19px;align-items:start}.paper,aside{background:#fffefa;border:1px solid var(--edge);border-radius:18px;overflow:hidden}.paper{display:flex;flex-direction:column}aside{grid-column:2;grid-row:1}.top{padding:14px 20px;border-bottom:1px solid var(--edge)}h2,h3{margin:0}h2{font-size:17px;font-weight:650}h3{font-size:14px}.plain{background:transparent;color:var(--sea);border:none;padding:6px 3px;font-size:13px}.right{gap:12px;flex-wrap:wrap}.chat{min-height:240px;max-height:clamp(280px,44vh,630px);overflow:auto;padding:0 23px 15px;scrollbar-width:thin;overscroll-behavior:contain}
+.turn{padding:20px 0 0;overflow-wrap:anywhere}.turn+.turn{margin-top:12px;border-top:1px solid var(--edge)}.user{border-radius:16px 16px 3px 16px;padding:10px 15px;background:#e3efeb;max-width:89%;width:fit-content;margin-left:auto;white-space:pre-wrap}.by{margin:13px 0 4px;color:var(--sea);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.by:before{content:'';width:8px;height:8px;background:#da8756;border-radius:50%}.reply{font:normal clamp(20px,2.1vw,24px)/1.43 Georgia,serif;letter-spacing:-.22px;white-space:pre-wrap;margin:8px 0 13px}.source{color:#985023}.ref{font:12px/1.5 ui-monospace,monospace;color:var(--muted);margin-top:5px}
+details{font-size:14px}summary{cursor:pointer;font-size:13px;color:var(--sea);padding:6px 0}details p{margin:5px 0 11px}.analysis{background:#f4f5ed;border-radius:10px;padding:10px 13px;margin:4px 0}.analysis p{white-space:pre-wrap}.small{font-size:13px;overflow-wrap:anywhere}mark{background:#ffdfb7;color:#6b3315}.line{margin:10px 0 0}.chips{flex-wrap:wrap;gap:7px}.chips button{font-size:13px;padding:7px 11px;border-radius:18px;background:#fffdf8}.chips button:hover{background:#f1f8f6}form{display:flex;align-items:flex-end;gap:8px;border-radius:15px;border:1px solid #afc3bd;background:#fff;padding:8px 10px;margin-top:13px}form:focus-within{border-color:var(--sea);box-shadow:0 0 0 2px #e9f4ef}
+textarea{font-size:16px;background:none;border:none;resize:vertical;padding:8px;width:100%;min-width:0}form textarea:focus-visible{outline:0}.fill{background:var(--sea);color:#fff;border-color:var(--sea);font-weight:600}.fill:hover{background:#0c4c49}#send{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border-radius:12px}.controls{padding:15px 20px 16px;border-top:1px solid var(--edge);background:#fbfbf6}.bar{padding:12px 1px 0}.toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:#375557}input{accent-color:var(--sea)}input[type=checkbox]{width:16px;height:16px}
+aside section{padding:18px 19px}aside section+section{border-top:1px solid var(--edge)}aside select{display:block;width:100%;font-size:15px;margin:10px 0 5px}aside p{margin:6px 0 12px}.tools{flex-wrap:wrap;gap:8px}.tools button{font-size:13px;flex:auto}.tools .primary{width:100%;color:var(--sea);background:#eaf2ef;border-color:#cad9d4}#source{overflow-wrap:anywhere;color:var(--sea);font-weight:600}#votes{display:grid;gap:7px;margin-top:14px}.vote{display:grid;grid-template-columns:22px 1fr 56px;gap:8px;align-items:center;font:12px ui-monospace,monospace}.vote i{height:6px;background:#e4ebe6;border-radius:4px;display:block}.vote b{background:#27746e;height:100%;display:block;border-radius:4px}.vote span:last-child{text-align:right}.notice{margin:12px 0;color:#913b23}footer{padding:15px 2px}
+dialog{color:inherit;background:var(--glow);border:none;border-radius:18px;width:min(600px,94%);padding:24px}dialog::backdrop{background:#152e35a8}dialog textarea{border:1px solid #abc4be;background:white;border-radius:10px;padding:13px;font:15px/1.5 monospace;height:42vh;margin:10px 0}.msg{color:#923d24;font-size:14px}#guide{padding:38px 0;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:790px){main{padding:0 14px}.grid{display:flex;flex-direction:column;gap:12px}.paper,aside{width:100%}aside{display:flex;flex-wrap:wrap}aside section{flex:1 1 220px;padding:12px 15px}aside section+section{border-top:none}#voice{display:none}.hero{padding:18px 20px;margin-bottom:12px}.hero svg{width:66%}h1{font-size:42px}.hero p{font-size:13px}.chat{max-height:48vh}header{height:55px}.status{font-size:12px}}
+@media(max-width:500px){main{padding:0 9px}.hero{padding:15px 16px}.hero svg{width:65%;right:-20px;mask-image:linear-gradient(to right,transparent,#000 24%)}.hero p{display:none}.hero h1{font-size:38px;margin-bottom:0}header{padding:0 5px}.mark{font-size:16px}.top,.controls{padding:10px 13px}.chat{padding:0 14px 10px;min-height:175px}.turn{padding-top:12px}.right{gap:8px}.reply{font-size:20px}.bar{flex-wrap:wrap}.chips button{font-size:12px;padding:7px 9px}aside section{flex-basis:100%;padding:8px 13px}aside section+section{border-top:1px solid var(--edge)}aside section:first-child{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}aside select{margin:0;font-size:14px;padding:7px}aside section:first-child .quiet{display:none}#data p{margin:2px 0 6px;font-size:12px}#data .tools .primary{width:auto}.tools{gap:6px}.tools button{padding:7px 9px}.by{margin-top:10px}#data h3{font-size:13px}.plain{font-size:12px}.eyebrow{font-size:10px}.right button{padding:6px 2px}.hero .eyebrow{font-size:10px}}
+</style>
+</head>
+<body><main>
+<header><div class="row mark"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect x="0" width="30" height="30" rx="9" fill="#154c4e"/><circle cx="21" cy="8" r="3" fill="#ffbc82"/><path d="M3 20Q8 21 11 13T18 15 27 18M4 24Q11 23 12 19T18 20 26 22" stroke="#f8f2de" stroke-width="1.35" fill="none"/></svg>Arianna Method</div><span class="status quiet">Работает локально</span></header>
+<div class="hero">
+<svg viewBox="0 0 700 164" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#133b4b"/><stop offset="1" stop-color="#48877e"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#112f3a"/><stop offset=".65" stop-color="#112f3a" stop-opacity="0"/></linearGradient>
+<pattern id="ripples" width="92" height="17" patternUnits="userSpaceOnUse"><path d="M0 1h49m6 0h10M19 8h62M6 14h22m46-1h13" fill="none" stroke="#b7ded0" stroke-opacity=".3" stroke-width=".8"/></pattern>
+</defs>
+<rect width="700" height="164" fill="url(#sky)"/><circle cx="517" cy="67" r="42" fill="#ffb480"/>
+<g stroke="#d5e9d9" stroke-width="1" opacity=".62" fill="none"><path d="M406 40q5-1 9 3 2-6 9-7m-39 17q4-1 7 2 2-5 8-5m36-24q3-1 6 2 2-5 6-5"/></g>
+<path d="M0 90Q170 78 213 63T298 68Q340 54 399 91L542 99Q593 81 623 73T700 59V164H0Z" fill="#326569"/>
+<path d="M0 97H700V164H0Z" fill="#235861"/><path d="M0 97H700V164H0Z" fill="url(#ripples)"/>
+<path d="M467 99h91m-72 5h65m-86 4h40m13 0h20m-40 6h44m-35 6h28m-52 5h33m-11 4h23m-6 8h19m-50 5h29" stroke="#ffd7a4" opacity=".88" fill="none"/>
+<path d="M289 115q25-3 45-14t42-10q20 2 32 9t47 12zM507 155q42-9 76-31t60-20q33-1 57-17v77H481Z" fill="#133741"/>
+<path d="M551 146q40-8 57-22t47-10q25 1 45-12v62H453Z" fill="#102e39"/>
+<path d="M604 111l5-46h10l4 46" fill="#f8e3bd"/><path d="M607 81h14l1 13h-16Z" fill="#d8704f"/><path d="M606 64h16v4h-16zm2-2V51h12v11zm-3-11 9-8 9 8z" fill="#133741"/><path d="M610 54h8v7h-8z" fill="#ffe0a7"/><path d="M610 54 385 34l4 33 221-7" fill="#ffdeb1" opacity=".13"/><rect width="700" height="164" fill="url(#fade)"/>
+</svg>
+<div class="eyebrow">Локальный диалог　/　0.4</div><h1>Острова</h1><p>Четыре эксперта и голос Лео</p></div>
+<noscript>Для разговора открой этот файл в браузере с JavaScript. Подключение к интернету не требуется.</noscript>
+<div id="notice" class="notice" role="alert" hidden></div>
+<div class="grid">
+<aside>
+<section><h3><label for="model">Веса</label></h3><select id="model"><option value="2">0002.amwf</option><option value="1">0001.amwf</option></select><button id="load" class="plain">Открыть .amwf</button><input type="file" id="weight" accept=".amwf" hidden><div id="size" class="quiet"></div></section>
+<section id="data"><div class="row"><h3>Источник</h3><button id="off" class="plain" hidden>Отключить</button></div>
+<p class="quiet"><span id="source">Только корпус</span><span id="count"></span></p>
+<div class="tools"><button id="sample" class="primary">Пример со станцией</button><button id="loadtxt">Файл TXT</button><button id="paste">Вставить текст</button></div><input id="txt" type="file" accept=".txt,.md,text/plain" hidden></section>
+<section id="voice"><h3>Голоса экспертов</h3><div id="votes"></div><p class="quiet" id="hint">Доля каждого голоса при выборе последней реплики.</p><details><summary>Что внутри</summary><p class="small">В обоих файлах один диалоговый корпус. В 0002 четыре эксперта дополнительно учились отличать целый ответ от его начала и от фразы с чужой концовкой.</p><p class="small">В обычном режиме все варианты участвуют в голосовании. «Предпочесть ветку BPE» даёт приоритет новым сочетаниям двух фраз с общим участком. Такой переход может изменить смысл.</p></details></section>
+</aside>
+<section class="paper">
+<div class="top"><h2>Диалог</h2><div class="right"><button id="save" class="plain">Сохранить</button><button id="clear" class="plain">Новый диалог</button></div></div>
+<div class="chat" id="chat" role="log" aria-live="polite" tabindex="0"><div id="guide">Начни с любой реплики ниже или напиши свой вопрос.</div></div>
+<div class="controls"><div class="chips" id="chips"></div>
+<form id="ask"><textarea rows="1" maxlength="1024" id="q" placeholder="Напиши по-английски…" aria-label="Сообщение" required></textarea><button id="send" class="fill" aria-label="Отправить"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button></form>
+<div class="bar"><label class="toggle"><input type="checkbox" id="branch">Предпочесть ветку BPE</label><button id="retry" class="plain">Повторить вопрос</button></div>
+</div></section></div>
+<footer class="quiet">Текст остаётся в этой вкладке. При смене весов или источника начинается новый диалог. Кнопка «Сохранить» скачивает переписку в JSON.</footer>
+<dialog id="editor"><div class="row"><h2>Текст для разговора</h2><button id="close" class="plain">Закрыть</button></div>
+<p class="quiet">Один абзац на запись, между ними пустая строка. Пиши название объекта в каждом абзаце. Пример со станцией вымышлен.</p>
+<textarea id="notes" aria-label="Текст источника" placeholder="Вставь текст сюда…"></textarea>
+<div id="issue" class="msg" role="alert"></div><div class="row"><button id="resetDemo">Подставить пример</button><button class="fill" id="apply">Подключить</button></div></dialog>
+</main>
+<script>
+/*ENGINE*/
+const weights=/*PAYLOAD*/, demo=/*FIELDNOTES*/;
+/*UI*/
+</script>
+</body></html>
