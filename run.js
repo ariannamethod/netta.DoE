@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),readline=require('node:readline');
-const format=require('./amwf.js'),engine=require('./engine.js');
+const {unpack}=require('./fork/codec.cjs'),engine=require('./engine.js');
 async function main(){
  const args=process.argv.slice(2);
  let label,native=false,calendar=false,zone,branch=false,trace=false,filename=null,model=path.join(__dirname,'0002.amwf'),window=24;
@@ -21,7 +21,8 @@ async function main(){
   else if(a.startsWith('--'))throw Error('Unknown or incomplete option '+a);
   else prompts.push(a);
  }
- const blocks=format.load(fs.readFileSync(model));
+ const {blocks,fork}=unpack(fs.readFileSync(model));
+ if(fork)console.error('Islands uses the four VOTE experts. Use fork/eight.cjs to activate FORK during generation.');
  const checkpoint=path.basename(model);
  const builtIn=['0001.amwf','0002.amwf'].includes(checkpoint)&&path.resolve(model)===path.join(__dirname,checkpoint);
  label=label?.trim()||(builtIn?'Leo':engine.fileLabel(checkpoint));

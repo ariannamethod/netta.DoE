@@ -16,3 +16,21 @@ Six directory entries start at byte 32. Each `<4sIII` entry holds a four-byte se
 | TAPE | Continuous 10-bit IDs packed least-significant bit first, no row padding. |
 
 The loader reads the two bytes at floor(10i/8), shifts right by (10i mod 8) and masks to 10 bits. File and directory checks are implemented in amwf.js. Run `make test-full` to check each BPE round trip. To also compare every token against the unpacked tables from training, set `TABLES=build/<run>/model`.
+
+## Experimental AMWF v2
+
+The [eight-expert reader](fork/codec.cjs) wraps one complete v1 file. The original six blocks and checksums stay byte-identical. All numeric fields are little-endian.
+
+| Offset | Size in bytes | Value |
+| ---: | ---: | --- |
+| 0 | 4 | ASCII AMWF |
+| 4 | 2 | Version 2 |
+| 6 | 2 | Eight experts |
+| 8 | 4 | Total file length |
+| 12 | 4 | Inner v1 length N |
+| 16 | 32 | SHA-256 of the inner file followed by FORK, hashed together |
+| 48 | 32 | SHA-256 of the inner file alone |
+| 80 | N | Original AMWF v1 |
+| 80 + N | 7,504 | FORK |
+
+FORK contains 24 FP32 centers, 24 positive FP32 scales and 1,828 FP32 trainable scalars in VOTE order. All values must be finite. [Continuation features](fork/fork.h) have a different meaning from answer features. The two blocks have independent normalization and parameter values. Total overhead is 7,584 bytes. The Node CLI can use the inner file for Islands. [The paired worker](fork/README.md) activates both networks.
