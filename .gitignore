@@ -1,0 +1,15 @@
+/build/
+__pycache__/
+.venv/
+.env*
+*.amwf
+*.amws
+*.jsonl
+*.bin
+*.f32
+*.zip
+*.o
+*.so
+*.dylib
+*.html
+.DS_Store
